@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>High Fly — Тренировка полёта</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101821;color:#e8eff5;font:14px system-ui,-apple-system,sans-serif}body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}header{display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap;border-bottom:1px solid #35424d}h1{font-size:16px;margin:0;flex:1;white-space:nowrap}button,select{font:inherit;color:inherit;background:#253442;border:1px solid #526370;border-radius:7px;padding:8px 12px;cursor:pointer}button:focus-visible,select:focus-visible{outline:2px solid #ffd35c}button:active,.held{background:#55758c!important}#hud{display:flex;gap:16px;align-items:center;padding:7px 16px;font-variant-numeric:tabular-nums;font-size:13px}#stage{position:relative;flex:1;min-height:0;overflow:hidden}canvas{display:block;width:100%;height:100%;background:#bad9e6;touch-action:none}#overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#0a1424a8;padding:16px}#overlay[hidden]{display:none}.card{max-width:540px;text-align:center;background:#142230;border:1px solid #5b7184;border-radius:12px;padding:22px}.card h2{margin:0 0 10px;font-size:24px}.card p{line-height:1.5;margin:9px 0;color:#d1dce4}.card button{background:#e5b747;color:#17202b;font-weight:700;margin-top:10px}footer{padding:9px 16px;line-height:1.5;color:#b6c5d0;font-size:12px}#touch{display:none;justify-content:space-between;padding:8px 16px;gap:12px;background:#101821;user-select:none;-webkit-user-select:none;touch-action:none}#touch .group{display:flex;gap:8px}#touch button{min-width:58px;height:54px;touch-action:none;font-weight:700}.mobile{display:none}#rotate{display:none;position:fixed;inset:0;z-index:10;background:#101821;align-items:center;justify-content:center;text-align:center;padding:30px}#rotate strong{font-size:22px} @media(pointer:coarse){#touch{display:flex}.desktop{display:none}.mobile{display:inline}header{padding:6px 12px;gap:8px}h1{font-size:13px}header button,select{padding:5px 8px;font-size:12px}#hud{padding:4px 12px;font-size:11px;gap:10px}footer{display:none}.card{padding:14px;max-width:520px}.card h2{font-size:20px}.card p{font-size:12px;margin:5px 0}#touch{padding:5px 12px}#touch button{height:46px}.card button{margin-top:5px;padding:8px 14px}}
+@media(orientation:portrait){#rotate{display:flex}}
+</style></head><body>
+<header><h1>Тренировка полёта</h1><button id="pause">Пауза</button><button id="restart">Заново</button><button id="exit">В меню</button></header>
+<div id="hud"><span id="progress">Маршрут 0/4</span><span id="time">0,0 с</span><span id="tries">Попытка 0</span><span id="vertical">Гравитация</span></div>
+<div id="stage"><canvas id="game" aria-label="Тренировочная трасса с трубами"></canvas><div id="overlay"><div class="card"><h2 id="heading">Попробуй полетать</h2><p id="message">Удерживай подъём, чтобы лететь вверх, или спуск — вниз. После отпускания действует гравитация. Горизонтальное движение — при удержании направления.</p><p>Одна трасса: вправо через трубы → вниз → разворот влево → финиш. Следуй жёлтым кольцам по порядку.</p><p class="desktop">A / D — полёт • W / Space — удерживать для подъёма<br>S — удерживать для спуска • Esc — пауза • R — заново</p><p class="mobile">← / → — полёт • ↓ — пикирование<br>«Вверх» — удерживать для подъёма</p><button id="play">Начать</button></div></div></div>
+<div id="touch"><div class="group"><button data-action="left" aria-label="Лететь влево">←</button><button data-action="right" aria-label="Лететь вправо">→</button><button data-action="dive" aria-label="Пикировать">↓</button></div><div class="group"><button data-action="rise" style="background:#76612d">Вверх</button></div></div>
+<footer><span class="desktop">W / Space: вверх · S: вниз · A / D: влево / вправо · R: заново · Esc: пауза.</span> Удерживай для движения. Подъём без кулдауна. Плавный разгон и развороты. Без аккаунта и подключения к сети.</footer>
+<div id="rotate"><div><strong>Поверни устройство горизонтально</strong><p>Игра на паузе. После поворота нажми «Продолжить».</p><button id="rotateExit">В меню</button></div></div>
+<script>
+'use strict';
+const language=new URLSearchParams(location.search).get('lang')||'RU';
+const phrases={"Тренировка полёта": {"RU": "Тренировка полёта", "EN": "Flight training", "ZH": "飞行训练", "ES": "Entrenamiento de vuelo", "PT": "Treino de voo"}, "Пауза": {"RU": "Пауза", "EN": "Pause", "ZH": "暂停", "ES": "Pausa", "PT": "Pausa"}, "Заново": {"RU": "Заново", "EN": "Restart", "ZH": "重新开始", "ES": "Reiniciar", "PT": "Reiniciar"}, "В меню": {"RU": "В меню", "EN": "Back to menu", "ZH": "返回菜单", "ES": "Volver al menú", "PT": "Voltar ao menu"}, "Начать": {"RU": "Начать", "EN": "Start", "ZH": "开始", "ES": "Empezar", "PT": "Começar"}, "Попробуй полетать": {"RU": "Попробуй полетать", "EN": "Try flying", "ZH": "试飞", "ES": "Prueba a volar", "PT": "Experimente voar"}, "Продолжить": {"RU": "Продолжить", "EN": "Resume", "ZH": "继续", "ES": "Continuar", "PT": "Continuar"}, "Ещё раз": {"RU": "Ещё раз", "EN": "Try again", "ZH": "重试", "ES": "Otra vez", "PT": "Tentar de novo"}, "Маршрут пройден!": {"RU": "Маршрут пройден!", "EN": "Course complete!", "ZH": "路线完成！", "ES": "¡Ruta completada!", "PT": "Percurso concluído!"}, "Столкновение": {"RU": "Столкновение", "EN": "Collision", "ZH": "碰撞", "ES": "Colisión", "PT": "Colisão"}, "Удерживай подъём, чтобы лететь вверх, или спуск — вниз. После отпускания действует гравитация. Горизонтальное движение — при удержании направления.": {"RU": "Удерживай подъём, чтобы лететь вверх, или спуск — вниз. После отпускания действует гравитация. Горизонтальное движение — при удержании направления.", "EN": "Hold up to climb or down to descend. Release to fall with gravity. Hold left or right to fly sideways.", "ZH": "按住上升或下降键控制飞行，松开后受重力影响。按住左右键水平移动。", "ES": "Mantén subir o bajar para volar verticalmente. Al soltar actúa la gravedad. Mantén izquierda o derecha para avanzar.", "PT": "Segure subir ou descer para voar na vertical. Ao soltar, a gravidade atua. Segure esquerda ou direita para avançar."}, "Одна трасса: вправо через трубы → вниз → разворот влево → финиш. Следуй жёлтым кольцам по порядку.": {"RU": "Одна трасса: вправо через трубы → вниз → разворот влево → финиш. Следуй жёлтым кольцам по порядку.", "EN": "Through the pipes to the right → down → turn left → finish. Follow the yellow rings in order.", "ZH": "向右穿过水管 → 向下 → 向左转 → 终点。依次穿过黄色圆环。", "ES": "Entre los tubos a la derecha → abajo → gira a la izquierda → meta. Sigue los anillos amarillos en orden.", "PT": "Pelos canos à direita → desça → vire à esquerda → chegada. Siga os anéis amarelos em ordem."}, "A / D — полёт • W / Space — удерживать для подъёма": {"RU": "A / D — полёт • W / Space — удерживать для подъёма", "EN": "A / D — fly • W / Space — hold to climb", "ZH": "A / D — 飞行 • W / 空格 — 按住上升", "ES": "A / D — volar • W / Espacio — mantener para subir", "PT": "A / D — voar • W / Espaço — segure para subir"}, "S — удерживать для спуска • Esc — пауза • R — заново": {"RU": "S — удерживать для спуска • Esc — пауза • R — заново", "EN": "S — hold to descend • Esc — pause • R — restart", "ZH": "S — 按住下降 • Esc — 暂停 • R — 重试", "ES": "S — mantener para bajar • Esc — pausa • R — reiniciar", "PT": "S — segure para descer • Esc — pausa • R — reiniciar"}, "← / → — полёт • ↓ — пикирование": {"RU": "← / → — полёт • ↓ — пикирование", "EN": "← / → — fly • ↓ — descend", "ZH": "← / → — 飞行 • ↓ — 下降", "ES": "← / → — volar • ↓ — bajar", "PT": "← / → — voar • ↓ — descer"}, "«Вверх» — удерживать для подъёма": {"RU": "«Вверх» — удерживать для подъёма", "EN": "Hold “Up” to climb", "ZH": "按住“上升”爬升", "ES": "Mantén «Subir» para ascender", "PT": "Segure «Subir» para subir"}, "Вверх": {"RU": "Вверх", "EN": "Up", "ZH": "上升", "ES": "Subir", "PT": "Subir"}, "W / Space: вверх · S: вниз · A / D: влево / вправо · R: заново · Esc: пауза.": {"RU": "W / Space: вверх · S: вниз · A / D: влево / вправо · R: заново · Esc: пауза.", "EN": "W / Space: up · S: down · A / D: left / right · R: restart · Esc: pause.", "ZH": "W / 空格：上升 · S：下降 · A / D：左 / 右 · R：重试 · Esc：暂停。", "ES": "W / Espacio: subir · S: bajar · A / D: izquierda / derecha · R: reiniciar · Esc: pausa.", "PT": "W / Espaço: subir · S: descer · A / D: esquerda / direita · R: reiniciar · Esc: pausa."}, "Удерживай для движения. Подъём без кулдауна. Плавный разгон и развороты. Без аккаунта и подключения к сети.": {"RU": "Удерживай для движения. Подъём без кулдауна. Тренировка не выдаёт награды и не сохраняет прогресс.", "EN": "Hold to move. No climb cooldown. Smooth acceleration and turns. Practice does not grant rewards or save progress.", "ZH": "按住移动，上升无冷却。平滑加速与转向。训练不提供奖励，也不保存进度。", "ES": "Mantén para moverte. Subida sin recarga. Aceleración y giros suaves. La práctica no da recompensas ni guarda progreso.", "PT": "Segure para mover. Subida sem recarga. Aceleração e curvas suaves. O treino não dá recompensas nem salva progresso."}, "Поверни устройство горизонтально": {"RU": "Поверни устройство горизонтально", "EN": "Rotate your device to landscape", "ZH": "请将设备横向旋转", "ES": "Gira el dispositivo horizontalmente", "PT": "Gire o dispositivo para a horizontal"}, "Игра на паузе. После поворота нажми «Продолжить».": {"RU": "Игра на паузе. После поворота нажми «Продолжить».", "EN": "Paused. After rotating, press “Resume”.", "ZH": "已暂停。旋转后点击“继续”。", "ES": "En pausa. Tras girar, pulsa «Continuar».", "PT": "Pausado. Após girar, pressione «Continuar»."}, "Гравитация": {"RU": "Гравитация", "EN": "Gravity", "ZH": "重力", "ES": "Gravedad", "PT": "Gravidade"}, "↑ Подъём": {"RU": "↑ Подъём", "EN": "↑ Climbing", "ZH": "↑ 上升", "ES": "↑ Subiendo", "PT": "↑ Subindo"}, "↓ Спуск": {"RU": "↓ Спуск", "EN": "↓ Descending", "ZH": "↓ 下降", "ES": "↓ Bajando", "PT": "↓ Descendo"}, "Подъём без кулдауна": {"RU": "Подъём без кулдауна", "EN": "Climb without cooldown", "ZH": "上升无冷却", "ES": "Subida sin recarga", "PT": "Subida sem recarga"}, "ВПРАВО →": {"RU": "ВПРАВО →", "EN": "RIGHT →", "ZH": "向右 →", "ES": "DERECHA →", "PT": "DIREITA →"}, "↓ ВНИЗ": {"RU": "↓ ВНИЗ", "EN": "↓ DOWN", "ZH": "↓ 向下", "ES": "↓ ABAJO", "PT": "↓ ABAIXO"}, "← ОБРАТНЫЙ ПУТЬ": {"RU": "← ОБРАТНЫЙ ПУТЬ", "EN": "← RETURN ROUTE", "ZH": "← 返回路线", "ES": "← REGRESO", "PT": "← VOLTA"}, "1 · ВНИЗ": {"RU": "1 · ВНИЗ", "EN": "1 · DOWN", "ZH": "1 · 向下", "ES": "1 · ABAJO", "PT": "1 · ABAIXO"}, "2 · ВЛЕВО": {"RU": "2 · ВЛЕВО", "EN": "2 · LEFT", "ZH": "2 · 向左", "ES": "2 · IZQUIERDA", "PT": "2 · ESQUERDA"}, "3 · К ФИНИШУ": {"RU": "3 · К ФИНИШУ", "EN": "3 · TO FINISH", "ZH": "3 · 前往终点", "ES": "3 · A LA META", "PT": "3 · À CHEGADA"}, "ФИНИШ": {"RU": "ФИНИШ", "EN": "FINISH", "ZH": "终点", "ES": "META", "PT": "CHEGADA"}, "Маршрут": {"RU": "Маршрут", "EN": "Route", "ZH": "路线", "ES": "Ruta", "PT": "Percurso"}, "Попытка": {"RU": "Попытка", "EN": "Attempt", "ZH": "尝试", "ES": "Intento", "PT": "Tentativa"}, "с": {"RU": "с", "EN": "s", "ZH": "秒", "ES": "s", "PT": "s"}, "Попробуй другой вариант и сравни ощущения.": {"RU": "Попробуй другой вариант и сравни ощущения.", "EN": "Practice again to improve your control.", "ZH": "再次练习，熟悉操控。", "ES": "Practica de nuevo para mejorar el control.", "PT": "Treine novamente para melhorar o controle."}, "Отпускай направление перед трубами и заранее начинай разворот.": {"RU": "Отпускай направление перед трубами и заранее начинай разворот.", "EN": "Release direction before pipes and start your turns early.", "ZH": "在水管前松开方向键，并提前转向。", "ES": "Suelta la dirección antes de los tubos y gira con antelación.", "PT": "Solte a direção antes dos canos e comece as curvas cedo."}, "Тренировочная трасса с трубами": {"RU": "Тренировочная трасса с трубами", "EN": "Practice course with pipes", "ZH": "水管训练路线", "ES": "Circuito de práctica con tubos", "PT": "Percurso de treino com canos"}, "Лететь влево": {"RU": "Лететь влево", "EN": "Fly left", "ZH": "向左飞", "ES": "Volar a la izquierda", "PT": "Voar à esquerda"}, "Лететь вправо": {"RU": "Лететь вправо", "EN": "Fly right", "ZH": "向右飞", "ES": "Volar a la derecha", "PT": "Voar à direita"}, "Пикировать": {"RU": "Пикировать", "EN": "Descend", "ZH": "下降", "ES": "Descender", "PT": "Descer"}};
+const t=key=>phrases[key]?.[language]||phrases[key]?.RU||key;
+function localize(){
+ document.documentElement.lang=({RU:'ru',EN:'en',ZH:'zh',ES:'es',PT:'pt'})[language]||'ru';
+ document.title='High Fly — '+t('Тренировка полёта');
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;
+ while(node=walker.nextNode()){if(node.parentElement.closest('script,style'))continue;const raw=node.nodeValue,trim=raw.trim();if(phrases[trim])node.nodeValue=raw.replace(trim,t(trim));}
+ document.querySelectorAll('[aria-label]').forEach(el=>el.setAttribute('aria-label',t(el.getAttribute('aria-label'))));
+}
+
+let art=null,reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+try{if(parent!==window&&parent.location.origin===location.origin){art=parent.flyingBirdTrainingArt;reducedMotion=!!parent.flyingBirdTrainingSettings?.().reducedMotion||reducedMotion;}}catch{}
+const MODE=6,DESCRIPTION="Удерживай подъём, чтобы лететь вверх, или спуск — вниз. После отпускания действует гравитация. Горизонтальное движение — при удержании направления.";
+const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d');
+const WORLD={w:2200,h:1100},R=13,STEP=1/120;
+const walls=[{x:0,y:0,w:2200,h:28},{x:0,y:1072,w:2200,h:28},{x:0,y:0,w:28,h:1100},{x:2172,y:0,w:28,h:1100},{x:0,y:520,w:1760,h:55}];
+function pipes(x,top,bottom,center,gap=285){walls.push({x,y:top,w:72,h:center-gap/2-top,pipe:true},{x,y:center+gap/2,w:72,h:bottom-center-gap/2,pipe:true});}
+pipes(510,28,520,285);pipes(1000,28,520,260);pipes(1480,28,520,300);
+pipes(1450,575,1072,825);pipes(1010,575,1072,790);pipes(570,575,1072,835);
+const goals=[{x:1940,y:300,label:'1 · ВНИЗ'},{x:1940,y:825,label:'2 · ВЛЕВО'},{x:800,y:825,label:'3 · К ФИНИШУ'},{x:190,y:825,label:'ФИНИШ'}];
+let state='ready',bird={x:160,y:320,vx:0,vy:0,dir:1},camera={x:0,y:65},elapsed=0,attempts=0,goal=0,riseTime=0;
+let width=900,height=500,keys=new Set(),pointers=new Map(),acc=0,last=0;
+const actions={KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyS:'dive',ArrowDown:'dive',KeyW:'rise',Space:'rise',ArrowUp:'rise'};
+function held(a){for(const k of keys)if(actions[k]===a)return true;for(const v of pointers.values())if(v===a)return true;return false;}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function smooth(v,target,tau,dt){return target+(v-target)*Math.exp(-dt/tau)}
+let wingPhase=0,wingPower=0;
+let previous={x:bird.x,y:bird.y,cx:camera.x,cy:camera.y},lookAhead=100;
+function syncRender(){previous={x:bird.x,y:bird.y,cx:camera.x,cy:camera.y}}
+function rendered(alpha){return {x:previous.x+(bird.x-previous.x)*alpha,y:previous.y+(bird.y-previous.y)*alpha,cx:previous.cx+(camera.x-previous.cx)*alpha,cy:previous.cy+(camera.y-previous.cy)*alpha}}
+function clearInput(){keys.clear();pointers.clear();document.querySelectorAll('[data-action]').forEach(b=>b.classList.remove('held'))}
+function portrait(){return matchMedia('(orientation:portrait)').matches}
+function resize(){const r=canvas.getBoundingClientRect();const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);width=900;height=Math.min(700,Math.max(230,900*r.height/Math.max(1,r.width)));if(portrait()&&state==='playing')pause();}
+function show(title,message,button){$('heading').textContent=t(title);$('message').textContent=t(message);$('play').textContent=t(button);$('overlay').hidden=false}
+function start(){if(portrait())return;attempts++;goal=0;elapsed=0;riseTime=0;bird={x:160,y:320,vx:0,vy:0,dir:1};camera={x:0,y:clamp(bird.y-height/2,0,WORLD.h-height)};clearInput();acc=0;last=performance.now();lookAhead=100;wingPhase=0;wingPower=0;syncRender();state='playing';$('overlay').hidden=true;$('pause').textContent=t('Пауза');}
+function pause(){if(state!=='playing')return;state='paused';clearInput();show('Пауза',DESCRIPTION,'Продолжить');$('pause').textContent=t('Продолжить');}
+function resume(){if(portrait())return;state='playing';acc=0;syncRender();last=performance.now();clearInput();$('overlay').hidden=true;$('pause').textContent=t('Пауза');}
+function finish(won){state=won?'won':'dead';clearInput();show(won?'Маршрут пройден!':'Столкновение',`${elapsed.toFixed(1)} ${t('с')}. ${t(won?'Попробуй другой вариант и сравни ощущения.':'Отпускай направление перед трубами и заранее начинай разворот.')}`,'Ещё раз');}
+function step(dt){
+ if(state!=='playing')return;
+ syncRender();elapsed+=dt;
+ const left=held('left'),right=held('right'),input=Number(right)-Number(left);
+ if(input)bird.dir=input;
+ bird.vx=smooth(bird.vx,input*175,input?.12:.08,dt);
+ // Equal and opposite vertical thrust. W and Space share one action;
+ // simultaneous up/down cancels thrust and leaves ordinary gravity.
+ const vertical=Number(held('dive'))-Number(held('rise'));
+ if(vertical)bird.vy=smooth(bird.vy,vertical*300,.18,dt);
+ else bird.vy=Math.min(340,bird.vy+350*dt);
+ if(vertical<0)riseTime+=dt;
+ const powered=held('rise')&&!held('dive')&&bird.vy<0;
+ wingPower=smooth(wingPower,powered?1:0,powered?.10:.22,dt);
+ wingPhase=(wingPhase+Math.PI*2*((reducedMotion?2:3)+wingPower*(reducedMotion?3:6))*dt)%(Math.PI*2);
+ bird.x+=bird.vx*dt;bird.y+=bird.vy*dt;
+ for(const w of walls){const x=clamp(bird.x,w.x,w.x+w.w),y=clamp(bird.y,w.y,w.y+w.h);if((bird.x-x)**2+(bird.y-y)**2<R*R){finish(false);return}}
+ const g=goals[goal];if(g&&Math.hypot(bird.x-g.x,bird.y-g.y)<70){goal++;if(goal===goals.length){finish(true);return}}
+ lookAhead=smooth(lookAhead,bird.vx/175*100,.25,dt);
+ const tx=clamp(bird.x-width/2+lookAhead,0,WORLD.w-width),ty=clamp(bird.y-height/2,0,Math.max(0,WORLD.h-height));
+ camera.x+=(tx-camera.x)*(1-Math.exp(-5*dt));camera.y+=(ty-camera.y)*(1-Math.exp(-6*dt));
+}
+function draw(alpha=1){
+ const visual=rendered(alpha);
+ ctx.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);ctx.fillStyle='#bad9e6';ctx.fillRect(0,0,width,height);ctx.save();ctx.translate(-visual.cx,-visual.cy);
+ ctx.lineWidth=1;ctx.strokeStyle='#a8c7d4';for(let x=0;x<=WORLD.w;x+=100){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,WORLD.h);ctx.stroke()}for(let y=0;y<=WORLD.h;y+=100){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(WORLD.w,y);ctx.stroke()}
+ for(const w of walls){ctx.fillStyle=w.pipe?'#3f9b55':'#61766c';ctx.fillRect(w.x,w.y,w.w,w.h);ctx.strokeStyle='#21482e';ctx.lineWidth=3;ctx.strokeRect(w.x,w.y,w.w,w.h);if(w.pipe){ctx.fillStyle='#77c477';ctx.fillRect(w.x+7,w.y+4,8,Math.max(0,w.h-8));}}
+ ctx.font='bold 20px system-ui';ctx.fillStyle='#426271';ctx.fillText(t('ВПРАВО →'),220,82);ctx.fillText(t('↓ ВНИЗ'),1840,475);ctx.fillText(t('← ОБРАТНЫЙ ПУТЬ'),1100,1038);
+ goals.forEach((g,i)=>{ctx.strokeStyle=i<goal?'#419d71':i===goal?'#d99500':'#7c9caa';ctx.lineWidth=i===goal?5:2;ctx.beginPath();ctx.arc(g.x,g.y,51,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#173943';ctx.font='bold 16px system-ui';ctx.textAlign='center';ctx.fillText(t(g.label),g.x,g.y-67);ctx.textAlign='left'});
+ ctx.save();ctx.translate(visual.x,visual.y);ctx.scale(bird.dir,1);
+ const wing=Math.sin(wingPhase)*(reducedMotion?(.8+1.2*wingPower):(1.2+1.8*wingPower));
+ let drawn=false;
+ if(art){try{drawn=art(ctx,wing,elapsed);}catch(error){art=null;}}
+ if(!drawn){
+   ctx.fillStyle=state==='dead'?'#e97b66':'#ffd34c';ctx.strokeStyle='#43351a';ctx.lineWidth=2;
+   ctx.beginPath();ctx.ellipse(0,0,16,12,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+   ctx.save();ctx.translate(-5,2);ctx.rotate(wing*.22);ctx.fillStyle='#e5a524';ctx.fillRect(-10,-3,14,7);ctx.restore();
+   ctx.fillStyle='#fff';ctx.fillRect(5,-9,8,8);ctx.fillStyle='#17202a';ctx.fillRect(10,-7,3,4);ctx.fillStyle='#ef822b';ctx.fillRect(14,-1,8,5);
+ }
+ ctx.restore();
+ ctx.restore();
+ // Compact map: the entire route remains legible when the camera follows a turn.
+ const mw=165,mh=82,mx=width-mw-12,my=12;ctx.fillStyle='#142230d9';ctx.fillRect(mx-4,my-4,mw+8,mh+8);const sx=mw/WORLD.w,sy=mh/WORLD.h;ctx.fillStyle='#719583';for(const w of walls)ctx.fillRect(mx+w.x*sx,my+w.y*sy,Math.max(1,w.w*sx),Math.max(1,w.h*sy));ctx.fillStyle='#ffd34c';ctx.beginPath();ctx.arc(mx+visual.x*sx,my+visual.y*sy,3,0,7);ctx.fill();const g=goals[goal];if(g){ctx.strokeStyle='#ffd34c';ctx.strokeRect(mx+g.x*sx-4,my+g.y*sy-4,8,8)}
+ $('progress').textContent=`${t('Маршрут')} ${goal}/4`;$('time').textContent=elapsed.toFixed(1)+' '+t('с');$('tries').textContent=t('Попытка')+' '+attempts;$('vertical').textContent=t(state==='playing'?(held('rise')&&!held('dive')?'↑ Подъём':held('dive')&&!held('rise')?'↓ Спуск':'Гравитация'):'Подъём без кулдауна');
+}
+function loop(now){const dt=last?Math.min((now-last)/1000,.05):0;last=now;if(state==='playing'){acc+=dt;while(acc>=STEP){step(STEP);acc-=STEP}}else acc=0;draw(state==='playing'?clamp(acc/STEP,0,1):1);requestAnimationFrame(loop)}
+const exit=()=>{if(parent!==window){pause();parent.postMessage({type:'highfly:close-training'},location.origin);}};
+$('exit').onclick=exit;$('rotateExit').onclick=exit;
+if(parent===window){$('exit').hidden=true;$('rotateExit').hidden=true;}
+$('play').onclick=()=>state==='paused'?resume():start();$('restart').onclick=start;$('pause').onclick=()=>state==='playing'?pause():state==='paused'?resume():null;
+window.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.target.matches('select,input'))return;
+ if(actions[e.code]){e.preventDefault();if(state==='playing'){keys.add(e.code)}}
+ if(e.repeat)return;if(e.code==='Escape'){e.preventDefault();state==='playing'?pause():state==='paused'?resume():null}if(e.code==='KeyR'){e.preventDefault();start()}if(e.code==='Enter'&&e.target===document.body){e.preventDefault();state==='paused'?resume():state!=='playing'?start():null}
+});
+window.addEventListener('keyup',e=>keys.delete(e.code));
+for(const button of document.querySelectorAll('[data-action]')){
+ button.addEventListener('pointerdown',e=>{e.preventDefault();if(state!=='playing')return;button.setPointerCapture(e.pointerId);pointers.set(e.pointerId,button.dataset.action);button.classList.add('held')});
+ const release=e=>{pointers.delete(e.pointerId);if(!held(button.dataset.action))button.classList.remove('held')};button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);button.addEventListener('lostpointercapture',release);
+}
+window.addEventListener('blur',()=>{clearInput();pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();pause()}});window.addEventListener('resize',resize);document.addEventListener('contextmenu',e=>{if(e.target.closest('#touch')||e.target===canvas)e.preventDefault()});
+localize();resize();requestAnimationFrame(loop);
+// Read-only diagnostics for comparing the prototypes; no saves, network calls or game integration.
+window.flightLab={snapshot:()=>({mode:MODE,state,bird:{...bird},goal,elapsed,riseTime,wingPhase,wingPower,camera:{...camera}})};
+</script></body></html>

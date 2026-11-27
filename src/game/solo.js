@@ -1233,6 +1233,19 @@ if (!initialized) {
     ctx.restore();
   }
 
+  // Reuse the equipped, owned skin on the isolated practice canvas.
+  // Restore shared renderer state even if a skin renderer throws.
+  window.flyingBirdTrainingSettings=()=>({lang:cfg.lang,reducedMotion:!!cfg.fx||particleReducedMotion.matches});
+  window.flyingBirdTrainingArt=function(destination,wing,time){
+    if(!window.flyingBirdTrainingActive||!destination||!Number.isFinite(wing)||!Number.isFinite(time))return false;
+    const keep={ctx,ticks};destination.save();
+    try {
+      ctx=destination;ticks=Math.max(0,time*60);ctx.imageSmoothingEnabled=false;
+      birdShapes(SKINS[skinOK(cfg.skin)?cfg.skin:0],Math.max(-3,Math.min(3,wing)));
+      return true;
+    } finally {ctx=keep.ctx;ticks=keep.ticks;destination.restore();}
+  };
+
   const rc = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
   const NEW_SKIN = new Set(['ARCTIC OWL', 'ROYAL RAVEN', 'JADE BIRD', 'Lorean']);
   // Per-skin silhouette layers: pre = behind the body (tail), post = over it (crest, wing, face). Same bounding area for all.
@@ -2828,6 +2841,7 @@ function toggleFS() {
     fullscreenUnavailable();
   }
 }
+  let trainingLoading=false;
   function drawPlayMode() {
     ctx.fillStyle='rgba(11,17,39,.96)';ctx.fillRect(0,0,W,H);
     titleFitted(tr('PLAY'),L?65:100,L?28:26);
@@ -2844,6 +2858,17 @@ function toggleFS() {
       screen='MAPS';mapPage=Math.floor(Math.max(0,MAP_KEYS.indexOf(cfg.map))/(L?4:3));focus=0;
     },{size:15});
     btn(bx,y+bh+16,bw,bh,text.multiplayer,()=>window.flyingBirdOpenMultiplayer?.(),{size:13});
+    const trainingLabel=({EN:'FLIGHT TRAINING',RU:'ТРЕНИРОВКА',ZH:'飞行训练',ES:'ENTRENAMIENTO',PT:'TREINO DE VOO'})[cfg.lang]||'FLIGHT TRAINING';
+    btn(bx,y+(bh+16)*2,bw,bh,trainingLabel,async()=>{
+      if(trainingLoading)return;trainingLoading=true;
+      try {
+        const {openTraining}=await import('./training.js');
+        if(screen==='PLAY_MODE')openTraining({lang:cfg.lang,onClose:()=>{screen='PLAY_MODE';focus=2;}});
+      } catch(error) {
+        console.warn('[High Fly] Training unavailable',error);
+        toasts.push({text:({RU:'Не удалось открыть тренировку',EN:'Could not open training',ZH:'无法打开训练',ES:'No se pudo abrir el entrenamiento',PT:'Não foi possível abrir o treino'})[cfg.lang]||'Could not open training',t:180});
+      } finally {trainingLoading=false;}
+    },{size:13});
     btn(W/2-67,H-36,134,26,tr('BACK'),back,{size:11});
   }
 
@@ -3526,7 +3551,7 @@ function toggleFS() {
     b.fn(1);
   }
   function pointer(p) {
-    if (!p || window.flyingBirdMpRaceActive || window.flyingBirdCampaignActive) return;
+    if (!p || window.flyingBirdMpRaceActive || (window.flyingBirdCampaignActive || window.flyingBirdTrainingActive)) return;
     if (uiHitboxesStale) {uiHitboxesStale=false;draw();}
     initAudio();
     uiHoverPoint={...p,touch:true,at:performance.now()};
@@ -3556,7 +3581,7 @@ function toggleFS() {
   canvas.addEventListener('pointercancel',()=>{uiHoverPoint=null;});
 
   window.addEventListener('keydown', e => {
-    if (window.flyingBirdMpRaceActive || window.flyingBirdCampaignActive || editing ||
+    if (window.flyingBirdMpRaceActive || (window.flyingBirdCampaignActive || window.flyingBirdTrainingActive) || editing ||
         e.target.closest?.('input, textarea, select, button, [contenteditable="true"]') ||
         document.querySelector('[role="dialog"]:not([hidden])')) return;
     const k=e.code,nav=screen||state==='GAMEOVER',n=btns.length||1;
@@ -3746,7 +3771,7 @@ fit();
     last = now;
     // In multiplayer the shared Canvas renderer runs its own animation loop.
     // Do not simulate/redraw the hidden solo world at the same time.
-    if (window.flyingBirdMpRaceActive || window.flyingBirdCampaignActive) {
+    if (window.flyingBirdMpRaceActive || (window.flyingBirdCampaignActive || window.flyingBirdTrainingActive)) {
       acc=0;
       loopRaf = requestAnimationFrame(loop);
       return;
