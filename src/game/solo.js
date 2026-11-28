@@ -165,6 +165,10 @@
   wallet.trails = Array.isArray(wallet.trails) ? [...new Set(wallet.trails.filter(id => TRAILS.some(t => t.id === id)))] : [];
   cfg.trail = TRAILS.some(t => t.id === cfg.trail) && wallet.trails.includes(cfg.trail) ? cfg.trail : 'NONE';
   cfg.particleQuality = ['AUTO','HIGH','LOW','OFF'].includes(cfg.particleQuality) ? cfg.particleQuality : 'AUTO';
+  window.flyingBirdCampaignCredit=total=>{
+    const applied=Math.max(0,Number(wallet.storyCredits)||0),delta=Math.max(0,total-applied);
+    if(delta){wallet.coins+=delta;wallet.storyCredits=total;saveWallet();}
+  };
   const saveWallet = () => { store.set('flyingBirdWallet', wallet); window.dispatchEvent(new Event('flyingbird:progress-changed')); };
   // Apply a cloud save to the game's live objects (not just localStorage).
   window.addEventListener('flyingbird:apply-progress', e => {
@@ -194,6 +198,9 @@
     }
     if (data.wallet && typeof data.wallet === 'object') {
       wallet.coins = Math.max(0,Math.floor(Number(data.wallet.coins)||0));
+      wallet.storyCredits=Math.max(0,Number(data.wallet.storyCredits)||0);
+      wallet.storyRuns=data.wallet.storyRuns&&typeof data.wallet.storyRuns==='object'?data.wallet.storyRuns:{};
+      wallet.storyChapter1Awarded=!!data.wallet.storyChapter1Awarded;
       wallet.owned = Array.isArray(data.wallet.owned) ? [...new Set(data.wallet.owned.filter(i => Number.isInteger(i) && i >= 4 && i < SKINS.length))] : [];
       wallet.maps = Array.isArray(data.wallet.maps) ? [...new Set(data.wallet.maps.filter(id => SHOP_MAPS.some(m => m.id === id)))] : [];
       wallet.trails = Array.isArray(data.wallet.trails) ? [...new Set(data.wallet.trails.filter(id => TRAILS.some(t => t.id === id)))] : [];
@@ -1235,13 +1242,21 @@ if (!initialized) {
 
   // Reuse the equipped, owned skin on the isolated practice canvas.
   // Restore shared renderer state even if a skin renderer throws.
+  window.flyingBirdStoryBackdrop=(destination,day,time,distance)=>{
+    if(!window.flyingBirdStoryActive)return false;
+    const keep={ctx,W,H,GROUND,L,ticks,bgX,groundX,map:cfg.map,theme:cfg.theme};
+    destination.save();
+    try {ctx=destination;W=900;H=540;GROUND=528;L=true;ticks=time*60;bgX=distance;groundX=distance;cfg.map='CITY';cfg.theme=day?'DAY':'NIGHT';drawBackground();drawMapDetail();drawGround();return true;}
+    finally {ctx=keep.ctx;W=keep.W;H=keep.H;GROUND=keep.GROUND;L=keep.L;ticks=keep.ticks;bgX=keep.bgX;groundX=keep.groundX;cfg.map=keep.map;cfg.theme=keep.theme;destination.restore();}
+  };
+  window.flyingBirdMapLabel=id=>tr('MAP_'+id);
   window.flyingBirdTrainingSettings=()=>({lang:cfg.lang,reducedMotion:!!cfg.fx||particleReducedMotion.matches});
-  window.flyingBirdTrainingArt=function(destination,wing,time){
-    if(!window.flyingBirdTrainingActive||!destination||!Number.isFinite(wing)||!Number.isFinite(time))return false;
+  window.flyingBirdTrainingArt=function(destination,wing,time,skinIndex=null){
+    if(!(window.flyingBirdTrainingActive||window.flyingBirdStoryActive)||!destination||!Number.isFinite(wing)||!Number.isFinite(time))return false;
     const keep={ctx,ticks};destination.save();
     try {
       ctx=destination;ticks=Math.max(0,time*60);ctx.imageSmoothingEnabled=false;
-      birdShapes(SKINS[skinOK(cfg.skin)?cfg.skin:0],Math.max(-3,Math.min(3,wing)));
+      birdShapes(SKINS[Number.isInteger(skinIndex)&&SKINS[skinIndex]?skinIndex:(skinOK(cfg.skin)?cfg.skin:0)],Math.max(-3,Math.min(3,wing)));
       return true;
     } finally {ctx=keep.ctx;ticks=keep.ticks;destination.restore();}
   };
@@ -3551,7 +3566,7 @@ function toggleFS() {
     b.fn(1);
   }
   function pointer(p) {
-    if (!p || window.flyingBirdMpRaceActive || (window.flyingBirdCampaignActive || window.flyingBirdTrainingActive)) return;
+    if (!p || window.flyingBirdMpRaceActive || (window.flyingBirdCampaignActive || (window.flyingBirdTrainingActive || window.flyingBirdStoryActive))) return;
     if (uiHitboxesStale) {uiHitboxesStale=false;draw();}
     initAudio();
     uiHoverPoint={...p,touch:true,at:performance.now()};
@@ -3581,7 +3596,7 @@ function toggleFS() {
   canvas.addEventListener('pointercancel',()=>{uiHoverPoint=null;});
 
   window.addEventListener('keydown', e => {
-    if (window.flyingBirdMpRaceActive || (window.flyingBirdCampaignActive || window.flyingBirdTrainingActive) || editing ||
+    if (window.flyingBirdMpRaceActive || (window.flyingBirdCampaignActive || (window.flyingBirdTrainingActive || window.flyingBirdStoryActive)) || editing ||
         e.target.closest?.('input, textarea, select, button, [contenteditable="true"]') ||
         document.querySelector('[role="dialog"]:not([hidden])')) return;
     const k=e.code,nav=screen||state==='GAMEOVER',n=btns.length||1;
@@ -3771,7 +3786,7 @@ fit();
     last = now;
     // In multiplayer the shared Canvas renderer runs its own animation loop.
     // Do not simulate/redraw the hidden solo world at the same time.
-    if (window.flyingBirdMpRaceActive || (window.flyingBirdCampaignActive || window.flyingBirdTrainingActive)) {
+    if (window.flyingBirdMpRaceActive || (window.flyingBirdCampaignActive || (window.flyingBirdTrainingActive || window.flyingBirdStoryActive))) {
       acc=0;
       loopRaf = requestAnimationFrame(loop);
       return;

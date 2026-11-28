@@ -11,9 +11,10 @@ assert.deepEqual(Array.from(m.chapters.filter(c=>c.finale),c=>c.number),[3,7,10,
 assert.equal(new Set(m.chapters.map(c=>c.id)).size,13);
 for(const [i,c] of m.chapters.entries()){
  assert.equal(c.previous,i?m.chapters[i-1].id:null);
- assert.equal(c.release,'development');assert.equal(c.mapId,null);
+ assert.equal(c.release,i?'development':'released');assert.equal(c.mapId,c.maps[0]);
+ assert.ok(c.title.RU&&c.title.EN);
  assert.equal(m.access(c,m.empty()),i?'locked':'available');
- for(const mode of ['solo','coop'])assert.equal(m.canStart(c,m.empty(),{landscape:true,mode,uid:'A',peer:m.empty()}),false,'No placeholder may launch');
+ for(const mode of ['solo','coop'])assert.equal(m.canStart(c,m.empty(),{landscape:true,mode,uid:'A',peer:m.empty()}),i===0,'Only chapter 1 may launch');
 }
 const future=m.chapters.map(c=>({...c,release:'released',mapId:'future-map',bossId:'future-boss'}));
 const p=done=>({schema:1,completed:future.slice(0,done).map(c=>c.id),claimedActs:[]});
@@ -23,7 +24,7 @@ assert.equal(m.canStart(future[0],p(0),{landscape:true,catalog:future,mode:'coop
 assert.equal(m.canStart(future[2],p(4),{landscape:true,catalog:future,mode:'coop',uid:'A',peer:p(2)}),true,'Players on 5 and 3 may play 3');
 assert.equal(m.canStart(future[4],p(4),{landscape:true,catalog:future,mode:'coop',uid:'A',peer:p(2)}),false,'Cannot skip peer progression');
 assert.equal(m.normalize({...p(0),completed:['chapter-13']},future).completed.length,0,'Reject skipped completion');
-assert.equal(m.normalize(p(13)).completed.length,0,'Unreleased chapters cannot become completed');
+assert.equal(m.normalize(p(13)).completed.length,1,'Unreleased chapters cannot become completed');
 assert.equal(m.normalize({...p(2),claimedActs:['act-1']},future).claimedActs.length,0);
 assert.equal(m.normalize({...p(3),claimedActs:['act-1']},future).claimedActs.length,1);
 const saved=new Map([['flyingBirdWallet','untouched'],['flyingBirdSave','untouched']]);

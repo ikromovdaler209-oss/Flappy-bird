@@ -1,5 +1,5 @@
 /* Read-only campaign map and per-identity local chapter selection.
-   This release deliberately has no match launcher or completion/reward writer. */
+   Chapter 1 launches the separate story player; later chapters remain disabled. */
 (() => {
   'use strict';
   const model=window.HighFlyCampaignModel;
@@ -15,7 +15,8 @@
   const uid=()=>window.flyingBirdAuth?.auth?.currentUser?.uid||null;
   const getProgress=()=>{let progress;try{progress=model.read(localStorage,uid());}catch{progress=model.empty();}const selected=volatileSelection.get(uid());if(selected)progress.selectedChapter=selected;return progress;};
   const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const actName=a=>a.id==='act-2'?t('elements'):t('act')+' '+a.number;
+  const actName=a=>a.title?.[lang()]||a.title?.EN||t('act')+' '+a.number;
+  const chapterName=c=>c.title?.[lang()]||c.title?.EN||t('chapter')+' '+c.number;
   const positions=[[12,25],[24,17],[36,28],[54,20],[65,30],[76,19],[88,32],[84,63],[72,76],[59,62],[37,68],[25,80],[12,65]];
   const routePath=positions.map((p,i)=>(i?'L':'M')+p[0]*10+' '+p[1]*6).join(' ');
   const world=`<svg class="hfWorld" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
@@ -44,14 +45,14 @@
       <div class="hfCampaignBody"><div class="hfAtlas"><div class="hfActTabs" role="group" aria-label="${escape(t('routeLabel'))}">${model.acts.map(a=>`<button type="button" data-act="${a.id}" aria-pressed="${a.id===(selectedAct||act.id)}"><span>${a.number}</span> ${escape(actName(a))}</button>`).join('')}</div>
       <div class="hfWorldMap" role="group" aria-label="${escape(t('routeLabel'))}">${world}
       ${model.acts.map((a,i)=>`<div class="hfRegion hfRegion${i}"><span>${a.number}</span> ${escape(actName(a))}</div>`).join('')}
-      ${model.chapters.map((c,i)=>`<button type="button" class="hfChapter ${c.finale?'hfFinale':''}" data-chapter="${c.id}" style="left:${positions[i][0]}%;top:${positions[i][1]}%" aria-current="${!selectedAct&&c.id===chapter.id?'step':'false'}" aria-label="${escape(t('chapter'))} ${c.number} · ${escape(t('development'))} · ${escape(t(model.access(c,progress)))}${c.finale?' · '+escape(t('finalBoss')):''}"><span class="hfChapterNumber">${String(c.number).padStart(2,'0')}</span><span class="hfChapterCaption">${escape(t('chapter'))} ${c.number}</span>${c.finale?'<span class="hfBossMark" aria-hidden="true">◆</span>':''}</button>`).join('')}
+      ${model.chapters.map((c,i)=>`<button type="button" class="hfChapter ${c.finale?'hfFinale':''}" data-chapter="${c.id}" style="left:${positions[i][0]}%;top:${positions[i][1]}%" aria-current="${!selectedAct&&c.id===chapter.id?'step':'false'}" aria-label="${escape(chapterName(c))} · ${escape(t(c.release==='released'?'available':'development'))} · ${escape(t(model.access(c,progress)))}${c.finale?' · '+escape(t('finalBoss')):''}"><span class="hfChapterNumber">${String(c.number).padStart(2,'0')}</span><span class="hfChapterCaption">${escape(t('chapter'))} ${c.number}</span>${c.finale?'<span class="hfBossMark" aria-hidden="true">◆</span>':''}</button>`).join('')}
       <div class="hfMapFoot"><span>01 — 13</span><span>${escape(t('development'))}</span></div></div>
-      <p class="hfMapNote">${escape(t('noPlay'))}</p></div>
-      <article class="hfChapterDetails" aria-label="${escape(t('details'))}"><p class="hfEyebrow">${escape(actName(act))} / ${String(chapter.number).padStart(2,'0')}</p><h2>${escape(t('chapter'))} ${String(chapter.number).padStart(2,'0')}</h2><div class="hfBadges"><span>${escape(t('development'))}</span><span class="hfAccess">${escape(t(access))}</span></div>
-      <dl><div><dt>${escape(t('map'))}</dt><dd>${escape(t('unassigned'))}</dd></div><div><dt>${escape(t('boss'))}</dt><dd>${escape(t(chapter.finale?'finalBoss':'bossPending'))}</dd></div><div><dt>${escape(t('difficulty'))}</dt><dd>${escape(t('difficultyPending'))}</dd></div></dl>
-      <div class="hfUnlock"><h3>${escape(t('unlock'))}</h3><p>${escape(chapter.previous?t('previousUnlock',{n:chapter.number-1}):t('firstUnlock'))}</p></div><div class="hfRewards"><h3>${escape(t('rewards'))}</h3><p>${escape(t('chapterReward'))}</p>${chapter.finale?`<p class="hfActReward">${escape(t('actReward'))}</p>`:''}<small>${escape(t('repeatReward'))}</small></div><p class="hfOneAttempt">${escape(t('rule'))}</p><button type="button" class="hfLaunch" disabled>${escape(t('start'))}</button>
-      <p class="hfCoopNote">${mode==='coop'?escape(t('coopNote'))+(uid()?'':' '+escape(t('guestCoop'))):escape(t('noCloud'))}</p></article></div></div>
-      <footer class="hfCampaignFooter"><span>${escape(t('foundation'))} · 0.1</span><span role="status">${escape(t(saveFailed?'storageError':'local'))}</span></footer></div>`;
+      <p class="hfMapNote">${escape(chapterName(model.chapters[0]))} · ${escape(t('available'))}</p></div>
+      <article class="hfChapterDetails" aria-label="${escape(t('details'))}"><p class="hfEyebrow">${escape(actName(act))} / ${String(chapter.number).padStart(2,'0')}</p><h2>${escape(chapterName(chapter))}</h2><div class="hfBadges"><span>${escape(chapter.release==='released'?chapterName(chapter):t('development'))}</span><span class="hfAccess">${escape(t(access))}</span></div>
+      <dl><div><dt>${escape(t('map'))}</dt><dd>${escape(chapter.maps.map(id=>window.flyingBirdMapLabel?.(id)||id).join(' → '))}</dd></div><div><dt>${escape(t('boss'))}</dt><dd>${escape(chapter.bossId==='storm-shard'?({RU:'Осколок Шторма',EN:'Storm Shard',ZH:'风暴碎片',ES:'Fragmento de tormenta',PT:'Fragmento da tempestade'})[lang()]:t(chapter.finale?'finalBoss':'bossPending'))}</dd></div><div><dt>${escape(t('difficulty'))}</dt><dd>${escape(t(chapter.number===1?'storyDifficulty':'difficultyPending'))}</dd></div></dl>
+      <div class="hfUnlock"><h3>${escape(t('unlock'))}</h3><p>${escape(chapter.previous?t('previousUnlock',{n:chapter.number-1}):t('firstUnlock'))}</p></div><div class="hfRewards"><h3>${escape(t('rewards'))}</h3><p>${escape(chapter.number===1?t('storyReward'):t('chapterReward'))}</p>${chapter.finale?`<p class="hfActReward">${escape(t('actReward'))}</p>`:''}<small>${escape(t('repeatReward'))}</small></div><p class="hfOneAttempt">${escape(t('rule'))}</p><button type="button" class="hfLaunch" data-story-launch ${chapter.release!=='released'||access==='locked'||mode==='coop'&&!uid()?'disabled':''}>${escape(t(chapter.release==='released'?'playChapter':'start'))}</button>
+      <p class="hfCoopNote">${mode==='coop'?escape(t('coopNote'))+(uid()?'':' '+escape(t('guestCoop'))):escape(t(uid()?'storyCloud':'storyLocal'))}</p></article></div></div>
+      <footer class="hfCampaignFooter"><span>${escape(t('foundation'))} · 1.0</span><span role="status">${escape(t(saveFailed?'storageError':'local'))}</span></footer></div>`;
     panel.querySelectorAll('[data-act-region]').forEach(region=>region.classList.toggle('hfActSelected',region.dataset.actRegion===selectedAct));
     orientation();
   }
@@ -79,10 +80,20 @@
     onClose=callback;previousFocus=document.activeElement;mode='solo';saveFailed=false;selectedAct=null;
     previousInert=!!canvas?.inert;if(canvas)canvas.inert=true;
     panel.hidden=false;window.flyingBirdCampaignActive=true;render();
+    import('./story/bridge.js').then(b=>b.refreshProgress()).then(()=>{if(!panel.hidden)render();}).catch(()=>{});
     panel.querySelector('[data-campaign-close]').focus({preventScroll:true});return true;
   }
   panel.addEventListener('click',e=>{
     const button=e.target.closest('button');if(!button||button.disabled)return;
+    if(button.hasAttribute('data-story-launch')){
+      const callback=onClose,selectedMode=mode;button.disabled=true;
+      import('./story/launch.js').then(async({launch})=>{
+        if(panel.hidden)return;
+        close(false);
+        try{await launch({mode:selectedMode,lang:lang(),onClose:()=>open(callback)});}
+        catch{open(callback);saveFailed=true;render();}
+      }).catch(()=>{saveFailed=true;render();});return;
+    }
     if(button.hasAttribute('data-campaign-close')){close();return;}
     if(button.dataset.chapter){select(button.dataset.chapter);return;}
     if(button.dataset.act){

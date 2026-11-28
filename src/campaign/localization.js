@@ -2,6 +2,11 @@
 (() => {
   const messages = {
   "RU": {
+    "playChapter": "Начать главу",
+    "storyReward": "50 монет впервые · 15 за повторное прохождение",
+    "storyDifficulty": "Обучение → босс",
+    "storyCloud": "Прогресс главы синхронизируется с аккаунтом.",
+    "storyLocal": "Гостевой прогресс сохранится на этом устройстве.",
     "menu": "СЮЖЕТНЫЙ РЕЖИМ",
     "title": "Карта приключения",
     "subtitle": "13 глав · 4 акта · одно путешествие",
@@ -48,6 +53,11 @@
     "noPlay": "Все главы пока в разработке: карточки доступны, запуск закрыт."
   },
   "EN": {
+    "playChapter": "Play chapter",
+    "storyReward": "50 coins first clear · 15 on replays",
+    "storyDifficulty": "Tutorial → boss",
+    "storyCloud": "Chapter progress syncs with your account.",
+    "storyLocal": "Guest progress is saved on this device.",
     "menu": "STORY MODE",
     "title": "Adventure map",
     "subtitle": "13 chapters · 4 acts · one journey",
@@ -94,6 +104,11 @@
     "noPlay": "All chapters are in development: view details now, play later."
   },
   "ES": {
+    "playChapter": "Jugar capítulo",
+    "storyReward": "50 monedas la primera vez · 15 al repetir",
+    "storyDifficulty": "Tutorial → jefe",
+    "storyCloud": "El progreso se sincroniza con tu cuenta.",
+    "storyLocal": "El progreso de invitado se guarda en este dispositivo.",
     "menu": "MODO HISTORIA",
     "title": "Mapa de la aventura",
     "subtitle": "13 capítulos · 4 actos · un viaje",
@@ -140,6 +155,11 @@
     "noPlay": "Todos los capítulos están en desarrollo: puedes ver sus detalles, pero no jugarlos."
   },
   "PT": {
+    "playChapter": "Jogar capítulo",
+    "storyReward": "50 moedas na primeira vez · 15 nas repetições",
+    "storyDifficulty": "Tutorial → chefe",
+    "storyCloud": "O progresso sincroniza com sua conta.",
+    "storyLocal": "O progresso de visitante fica neste dispositivo.",
     "menu": "MODO HISTÓRIA",
     "title": "Mapa da aventura",
     "subtitle": "13 capítulos · 4 atos · uma jornada",
@@ -186,6 +206,11 @@
     "noPlay": "Todos os capítulos estão em desenvolvimento: veja os detalhes agora e jogue depois."
   },
   "ZH": {
+    "playChapter": "开始章节",
+    "storyReward": "首次50金币 · 重玩15金币",
+    "storyDifficulty": "教程 → 首领",
+    "storyCloud": "章节进度与账户同步。",
+    "storyLocal": "访客进度保存在此设备。",
     "menu": "剧情模式",
     "title": "冒险地图",
     "subtitle": "13章 · 4幕 · 一段旅程",

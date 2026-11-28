@@ -4,6 +4,9 @@
     sendPasswordResetEmail, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
   import { getFirestore, doc, getDoc, getDocFromServer, setDoc, updateDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
+  const campaignBridgeReady=import('../campaign/story/bridge.js');
+  await campaignBridgeReady;
+
   const firebaseConfig = {
     apiKey: 'AIzaSyBXhPjfPGPjD6SX6ISyd9UIGcwIGDir2IE',
     authDomain: 'flying-bird-d6832.firebaseapp.com',
@@ -333,7 +336,8 @@
       let retry=true;
       setSyncStatus(t('SYNC_SAVING'),'syncing');
       try {
-        await setDoc(doc(db,'progress',uid),{...payload,updatedAt:serverTimestamp(),version:2});
+        if (typeof window!=='undefined' && window.flyingBirdCampaignMergeProgress) await window.flyingBirdCampaignMergeProgress(uid,payload);
+        else await setDoc(doc(db,'progress',uid),{...payload,updatedAt:serverTimestamp(),version:2},{merge:true});
         if (gen===syncGeneration && auth.currentUser?.uid===uid) {
           cacheCurrent(uid);
           setSyncStatus(t(pendingSave?'SYNC_PENDING':'SYNC_SAVED'),pendingSave?'pending':'saved');
