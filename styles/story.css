@@ -25,6 +25,10 @@ button:disabled{cursor:default;opacity:.55}
 .cinematic .dialog-actions{display:flex;justify-content:flex-end}
 #subtitle{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);max-width:calc(100% - 28px);width:max-content;padding:8px 14px;background:#101726e8;border:1px solid #8593ad70;border-radius:8px;text-align:center;line-height:1.35;pointer-events:none}
 #subtitle:empty,#roomCode:empty,#netError:empty{display:none}
+#bossCue{display:flex;flex:none;align-items:center;gap:9px;padding:4px 12px;min-height:49px;background:#172239;border-top:1px solid #5b6385;color:#f4eee4;line-height:1.25}
+#bossCue canvas{flex:none;width:48px;height:40px;background:#2a3552;border-radius:7px}
+#bossCue strong{display:block;margin-bottom:2px;color:#ffe1ae;font-size:12px}
+#bossCue span{font-size:clamp(12px,2.25vmin,15px)}
 #touch{display:none;justify-content:space-between;padding:4px 12px;gap:12px;touch-action:none;border-top:1px solid #33465f}
 #touch div{display:flex;gap:7px}
 #touch button{min-width:47px;min-height:44px;padding:3px;font-size:22px;touch-action:none;user-select:none;-webkit-user-select:none}

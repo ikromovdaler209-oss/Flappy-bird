@@ -900,7 +900,7 @@ if (!initialized) {
 
     if (state === 'PLAYING') {
       groundX += spd; bgX += 0.4;
-      if(flight.arcade(bird,flightInput.mask,anchorX(),GROUND,bird.h)){die(true);return;}
+      if(flight.arcade(bird,flightInput.mask,anchorX(),GROUND,bird.h,false)){die(true);return;}
 
       if (!pipes.length || pipes[pipes.length - 1].x < W - SPACING) spawnPipe();
 
@@ -1237,7 +1237,7 @@ if (!initialized) {
   function drawBird() {
     ctx.save();
     const sk = SKINS[skinOK(cfg.skin) ? cfg.skin : 0];
-    ctx.translate(Math.floor(bird.x + bird.w / 2), Math.floor(bird.y + bird.h / 2));
+    ctx.translate(bird.x + bird.w / 2, bird.y + bird.h / 2);
     ctx.rotate(bird.rot*bird.dir);
     ctx.scale(bird.dir,1);
     const wy = state === 'PLAYING' ? Math.sin(bird.wingPhase) * (1.2 + 1.8 * bird.wingPower)
@@ -3433,7 +3433,10 @@ function toggleFS() {
 
     if (state === 'READY' && !screen) {
       const py = L ? 250 : 320;
-      txtFit(window.flyingBirdFlightHint(mobile), W/2,py,mobile?15:12,W-24,'#fff','center');
+      const arrows = ({RU:'Удерживай ↑ для подъёма, ↓ для спуска', ZH:'按住 ↑ 上升，↓ 下降', ES:'Mantén ↑ para subir y ↓ para bajar', PT:'Segure ↑ para subir e ↓ para descer'})[cfg.lang] || 'Hold ↑ to climb or ↓ to dive';
+      const keys = 'W / ' + keyLabel('Space') + ' / ↑   ·   S / ↓';
+      const extra = !flight.keys[cfg.keyBindings.flap] ? '   ·   '+keyLabel(cfg.keyBindings.flap) : '';
+      txtFit(mobile ? arrows : keys+extra, W/2,py,mobile?15:12,W-24,'#fff','center');
       txt(tr('BEST') + ' ' + bestNow(), W / 2, py + 30, 16);
     }
 
@@ -3634,8 +3637,8 @@ function toggleFS() {
       return;
     }
     const action=window.flyingBirdInputAction(k);
-    const bit=window.flyingBirdFlightKey(k,action);
-    if(action||bit||k==='Enter')e.preventDefault();
+    const bit=window.flyingBirdFlightKey(k,action) & 12;
+    if(action||bit||flight.keys[k]||k==='Enter')e.preventDefault();
     if(e.repeat&&!(nav&&(k==='ArrowLeft'||k==='ArrowRight')))return;
     initAudio();
     if(nav){
@@ -3954,7 +3957,7 @@ fit();
           const sk=SKINS[Math.max(0,Math.min(SKINS.length-1,Math.floor(Number(player.skin)||0)))];
           g.save();
           g.globalAlpha=Math.max(0,Math.min(1,Number(player.alpha)||1));
-          g.translate(Math.round(player.x+10),Math.round(player.y+8));
+          g.translate(player.x+10,player.y+8);
           const dir=player.dir===-1?-1:1;
           g.rotate(dir*Math.max(-.65,Math.min(1.2,Number(player.rotation)||0)));
           g.scale(dir,1);

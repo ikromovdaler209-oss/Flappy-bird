@@ -11,9 +11,10 @@
   function advance(bird, mask, dt, scale = 1, reduced = false) {
     const horizontal = Number(!!(mask & RIGHT)) - Number(!!(mask & LEFT));
     const vertical = Number(!!(mask & DIVE)) - Number(!!(mask & RISE));
-    if (horizontal) bird.dir = horizontal;
-    bird.vx = ease(bird.vx, horizontal * 175 * scale, horizontal ? .12 : .08, dt);
-    bird.vy = vertical ? ease(bird.vy, vertical * 300 * scale, .18, dt)
+    bird.vx = ease(bird.vx, horizontal * 175 * scale, horizontal ? .16 : .12, dt);
+    if (horizontal * bird.vx > 8) bird.dir = horizontal;
+    const verticalResponse = vertical * bird.vy < 0 ? .24 : .20;
+    bird.vy = vertical ? ease(bird.vy, vertical * 300 * scale, verticalResponse, dt)
       : Math.min(340 * scale, bird.vy + 350 * scale * dt);
     const climbing = vertical < 0 && bird.vy < 0;
     bird.wingPower = ease(bird.wingPower, Number(climbing), climbing ? .10 : .22, dt);
@@ -21,9 +22,9 @@
     bird.x += bird.vx * dt;
     bird.y += bird.vy * dt;
   }
-  function arcade(bird, mask, anchor, ground, height) {
-    advance(bird, mask, 1 / 60, classicScale);
-    bird.x = clamp(bird.x, anchor - lateralRange, anchor + lateralRange);
+  function arcade(bird, mask, anchor, ground, height, steer = true) {
+    advance(bird, steer ? mask : mask & (RISE | DIVE), 1 / 60, classicScale);
+    bird.x = steer ? clamp(bird.x, anchor - lateralRange, anchor + lateralRange) : anchor;
     if (bird.y < 0) { bird.y = 0; bird.vy = 0; }
     if (bird.y + height < ground) return false;
     bird.y = ground - height;
@@ -66,7 +67,7 @@
         return value;
       },
       clear() { keyboard.clear(); for (const id of active.keys()) release(id); },
-      label(lang) { buttons.forEach((button, i) => button.setAttribute('aria-label', labels(lang)[i + 2])); }
+      label(lang) { buttons.forEach(button => button.setAttribute('aria-label', labels(lang)[{1:2, 2:3, 4:4, 8:5}[button.dataset.flight]])); }
     };
   }
   globalThis.HighFlyFlight = Object.freeze({keys, RISE, clamp, advance, arcade, classicGap, storyGap, lateralRange, labels, controls});

@@ -1,4 +1,8 @@
 export const TEXT={
+  dodgeDown:{RU:'Удар сверху! Ныряй в светлый проход внизу.',EN:'Strike from above! Dive into the bright gap below.',ZH:'上方有攻击！下潜进入下方的亮色通道。',ES:'¡Ataque desde arriba! Baja al paso iluminado.',PT:'Ataque por cima! Mergulhe para a passagem iluminada.'},
+  dodgeUp:{RU:'Опасность снизу! Поднимайся в светлый проход.',EN:'Danger below! Climb into the bright gap.',ZH:'下方有危险！飞进上方的亮色通道。',ES:'¡Peligro abajo! Sube al paso iluminado.',PT:'Perigo embaixo! Suba para a passagem iluminada.'},
+  dodgeCenter:{RU:'Удар сверху и снизу! Держись в светлом проходе посередине.',EN:'Strikes above and below! Stay in the bright gap in the middle.',ZH:'上下都有攻击！留在中间的亮色通道。',ES:'¡Ataques arriba y abajo! Quédate en el paso central.',PT:'Ataques por cima e por baixo! Fique na passagem do meio.'},
+  chargePoint:{RU:'Между ударами подлетай к золотому кольцу и держись внутри.',EN:'Between strikes, fly into the golden ring and hold your position.',ZH:'攻击间隙，飞进金色圆环并停留。',ES:'Entre ataques, entra en el anillo dorado y mantén la posición.',PT:'Entre ataques, entre no anel dourado e mantenha a posição.'},
   "d0Touch": {"RU": "Лира: «Удерживай →, чтобы лететь вперёд. ↑ поднимает тебя, ↓ опускает».", "EN": "Lyra: “Hold → to fly ahead. ↑ climbs and ↓ dives.”", "ZH": "莉拉：“按住 → 前进，↑ 上升，↓ 下降。”", "ES": "Lira: «Mantén → para avanzar. ↑ sube y ↓ baja».", "PT": "Lira: “Segure → para avançar. ↑ sobe e ↓ desce”."},
   "night": {"RU": "Город ночью", "EN": "City by night", "ZH": "夜幕之城", "ES": "Ciudad de noche", "PT": "Cidade à noite"},
   "day": {"RU": "Город днём", "EN": "City by day", "ZH": "白昼之城", "ES": "Ciudad de día", "PT": "Cidade de dia"},

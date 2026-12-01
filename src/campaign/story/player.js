@@ -103,7 +103,8 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>keys.delete(e.code));
 for(const b of document.querySelectorAll('[data-input]')){b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,Number(b.dataset.input));b.classList.add('held');};const release=e=>{pointers.delete(e.pointerId);b.classList.remove('held');};b.onpointerup=release;b.onpointercancel=release;b.onlostpointercapture=release;}
 addEventListener('blur',()=>{clear();if(mode==='solo'&&state&&!done)paused=true;});document.addEventListener('visibilitychange',()=>{if(document.hidden){clear();if(mode==='solo'&&state&&!done)paused=true;}});addEventListener('resize',resize);
-function bird(p,x,y,skin=null){ctx.save();ctx.translate(x,y);ctx.scale(p.dir,1);const wing=Math.sin(p.wingPhase)*(reduced?(.8+1.2*p.wingPower):(1.2+1.8*p.wingPower));let drawn=false;try{drawn=parent.flyingBirdTrainingArt(ctx,wing,state?.elapsed||0,skin);}catch{}if(!drawn){ctx.fillStyle='#ffd23f';ctx.fillRect(-12,-9,24,18);ctx.fillStyle='#ff871b';ctx.fillRect(-8,-2+wing,12,6);ctx.fillStyle='#fff';ctx.fillRect(5,-6,5,5);}ctx.restore();}
+const worldContext=ctx;
+function bird(p,x,y,skin=null,ctx=worldContext){ctx.save();ctx.translate(x,y);ctx.scale(p.dir,1);const wing=Math.sin(p.wingPhase)*(reduced?(.8+1.2*p.wingPower):(1.2+1.8*p.wingPower));let drawn=false;try{drawn=parent.flyingBirdTrainingArt(ctx,wing,state?.elapsed||0,skin);}catch{}if(!drawn){ctx.fillStyle='#ffd23f';ctx.fillRect(-12,-9,24,18);ctx.fillStyle='#ff871b';ctx.fillRect(-8,-2+wing,12,6);ctx.fillStyle='#fff';ctx.fillRect(5,-6,5,5);}ctx.restore();}
 function city(night){try{if(parent.flyingBirdStoryBackdrop?.(ctx,!night,state?.elapsed||0,camera))return;}catch{}const gradient=ctx.createLinearGradient(0,0,0,HEIGHT);gradient.addColorStop(0,night?'#11142c':'#4d94d4');gradient.addColorStop(1,night?'#614268':'#c9e4e8');ctx.fillStyle=gradient;ctx.fillRect(0,0,WIDTH,HEIGHT);ctx.fillStyle=night?'#e4e3c8':'#ffe4a0';ctx.beginPath();ctx.arc(760,85,28,0,7);ctx.fill();for(let i=-1;i<15;i++){const x=i*86-(camera*.2%86),h=85+(i*31+110)%95;ctx.fillStyle=night?'#252741':'#7695b2';ctx.fillRect(x,HEIGHT-h,65,h);ctx.fillStyle=night?'#d4ad6c':'#cde4e4';for(let j=0;j<3;j++)ctx.fillRect(x+12+j*15,HEIGHT-h+20,5,9);}ctx.fillStyle='#383c43';ctx.fillRect(0,HEIGHT-12,WIDTH,12);}
 function sceneArt() {
  const g=$('sceneArt').getContext('2d');
@@ -131,9 +132,10 @@ function paint(){
  if(phase==='boss'){
    const h=hazard(state),edge=h.gapY-h.gap/2;
    if(h.warning||h.active){
+     ctx.fillStyle='#b6ffe424';ctx.fillRect(0,edge,WIDTH,h.gap);
      ctx.fillStyle=h.active?'#6e4c98bb':'#70548461';
      ctx.fillRect(0,0,WIDTH,edge);ctx.fillRect(0,edge+h.gap,WIDTH,HEIGHT-edge-h.gap);
-     ctx.strokeStyle=h.active?'#f1d1ff':'#e0c0ff';ctx.lineWidth=h.active?4:2;
+     ctx.strokeStyle='#ccffe8';ctx.lineWidth=h.active?4:2;
      ctx.setLineDash(h.warning?[11,8]:[]);ctx.strokeRect(0,edge,WIDTH,h.gap);ctx.setLineDash([]);
    }
    paintShard(ctx,450,106,reduced?0:state.phaseAge);
@@ -148,7 +150,27 @@ function paint(){
  const remote=net&&!net.isAuthority(),alpha=remote?clamp((performance.now()-receivedAt)/100,0,1):clamp(acc/STEP,0,1);const renderDt=Math.min(.05,Math.max(0,(performance.now()-renderAt)/1000));renderAt=performance.now();
  state.players.forEach((p,i)=>{if(!p.alive||!p.connected)return;const before=previous?.players[i]||p,blend=previous?.phase===state.phase?alpha:1;wingRender[i]=(wingRender[i]+2*Math.PI*(3+6*p.wingPower)*renderDt)%(2*Math.PI);ctx.globalAlpha=i===slot?1:.6;bird({...p,wingPhase:wingRender[i]},before.x+(p.x-before.x)*blend-camera,before.y+(p.y-before.y)*blend,net?.room?.slots?.[i]?.skin??null);});ctx.restore();
 }
+const bossCue=$('bossCue'), cueText=$('bossCueText'), portrait=$('lyraPortrait');
+$('lyraName').textContent=t('lira');
+let lastCue='';
+function updateBossCue() {
+ const shown=state?.phase==='boss'&&!paused&&!done;
+ bossCue.hidden=!shown;
+ if(!shown){lastCue='';return;}
+ const h=hazard(state);
+ const key=h.warning||h.active
+  ? (h.gapY>HEIGHT*.6?'dodgeDown':h.gapY<HEIGHT*.4?'dodgeUp':'dodgeCenter')
+  : 'chargePoint';
+ if(key===lastCue)return;
+ lastCue=key;
+ cueText.textContent=t(key);
+ const g=portrait.getContext('2d');
+ g.clearRect(0,0,48,40);
+ bird({dir:1,wingPhase:0,wingPower:0},24,20,2,g);
+ if(!reduced&&key!=='chargePoint')portrait.animate?.([{transform:'translateX(-6px)',opacity:.6},{transform:'none',opacity:1}],{duration:180,easing:'ease-out'});
+}
 function ui(){
+ updateBossCue();
  const scene=!!SCENES[state?.phase],p=state?.players[slot];
  $('touch').hidden=!p?.alive||paused||done||scene;
  $('pause').hidden=mode!=='solo'||!state||done;
@@ -180,7 +202,7 @@ function ui(){
  }else{
    $('dialog').hidden=true;
    const key=state.phase==='day'?'d'+([7,5,3,1].find(n=>score>=n)||0)
-    :state.phase==='night'?'n'+([13,10,8,5,2].find(n=>score>=n)||0):state.phase==='boss'?'bossHint':null;
+    :state.phase==='night'?'n'+([13,10,8,5,2].find(n=>score>=n)||0):null;
    const subtitle=key?t(key==='d0'&&mobile?'d0Touch':key):'';
    if($('subtitle').textContent!==subtitle)$('subtitle').textContent=subtitle;
  }

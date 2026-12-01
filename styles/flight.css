@@ -5,6 +5,7 @@
     position:fixed;inset:auto max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
     z-index:5;pointer-events:none;
   }
+  #soloFlightTouch:not([hidden]) {justify-content:flex-end}
   .flight-touch div {display:flex;gap:8px}
   .flight-touch button {
     pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;
