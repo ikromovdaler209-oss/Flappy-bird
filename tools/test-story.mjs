@@ -1,3 +1,4 @@
+import {paintPipe,paintShard,paintScene} from '../src/campaign/story/art.js';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
@@ -48,13 +49,18 @@ fail=true;await assert.rejects(()=>api.finish('SOLO-00000000-0000-0000-0000-0000
 uid='beta';await assert.rejects(()=>api.award(first,'alpha'));assert.equal(docs.has('progress/beta'),false);uid=null;stores.set('flyingBirdWallet',JSON.stringify({coins:7}));assert.equal(await api.finish(first,null),50);assert.equal(await api.finish(first,null),0);assert.equal(JSON.parse(stores.get('flyingBirdWallet')).coins,57);
 // Player UI smoke test against strict IDs and a Canvas mock (not a browser test).
 const html=read('story.html'),ids=new Set([...html.matchAll(/id="([^"]+)"/g)].map(x=>x[1]));
-const elements={},events={},buttons=[1,2,4,8].map(n=>({dataset:{input:String(n)},classList:{add(){},remove(){}},setPointerCapture(){}}));let raf,now=0,awards=0;
-const g=new Proxy({createLinearGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]??((...args)=>{for(const a of args)if(typeof a==='number')assert(Number.isFinite(a))}),set:(o,k,v)=>(o[k]=v,true)});
-const el=id=>{assert(ids.has(id),id);return elements[id]??={style:{},parentElement:{},value:'',setAttribute(){},getContext:()=>g,getBoundingClientRect:()=>({width:900,height:540}),click(){this.onclick?.()}}};
+const elements={},events={},buttons=[1,2,4,8].map(n=>({dataset:{input:String(n)},classList:{add(){},remove(){}},setAttribute(){},setPointerCapture(){}}));let raf,now=0,awards=0;
+const g=new Proxy({createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]??((...args)=>{for(const a of args)if(typeof a==='number')assert(Number.isFinite(a))}),set:(o,k,v)=>(o[k]=v,true)});
+const el=id=>{assert(ids.has(id),id);return elements[id]??={style:{},classList:{toggle(){},remove(){}},parentElement:{},value:'',setAttribute(){},getContext:()=>g,getBoundingClientRect:()=>({width:900,height:540}),click(){this.onclick?.()}}};
 const parent={location:{origin:'https://game.test'},HighFlyStoryBridge:{userId:()=>null,progress:()=>({prologueSeen:false}),markProgress:async()=>{},finish:async()=>{awards++;return 50}},flyingBirdTrainingArt:()=>true,postMessage(){}};
-const ui={console,parent,location:{origin:'https://game.test',search:'?mode=solo&lang=RU'},URLSearchParams,innerWidth:900,innerHeight:540,devicePixelRatio:1,performance:{now:()=>now},crypto:{randomUUID:()=>first.slice(5)},localStorage:{getItem:()=>null},matchMedia:()=>({matches:false}),document:{getElementById:el,querySelectorAll:()=>buttons,documentElement:{},addEventListener(n,f){events[n]=f}},addEventListener:(n,f)=>events[n]=f,requestAnimationFrame:f=>raf=f,fresh,step,copy,validate,obstacles,hazard,node,eligibleWinners,SCENES,STEP,WIDTH,HEIGHT,clamp,text,scenes,StoryRoom:class{}};ui.window=ui;vm.createContext(ui);
+const ui={console,parent,location:{origin:'https://game.test',search:'?mode=solo&lang=RU'},URLSearchParams,innerWidth:900,innerHeight:540,devicePixelRatio:1,performance:{now:()=>now},crypto:{randomUUID:()=>first.slice(5)},localStorage:{getItem:()=>null},matchMedia:()=>({matches:false}),document:{getElementById:el,querySelectorAll:()=>buttons,documentElement:{},addEventListener(n,f){events[n]=f}},addEventListener:(n,f)=>events[n]=f,requestAnimationFrame:f=>raf=f,paintPipe,paintScene,paintShard,fresh,step,copy,validate,obstacles,hazard,node,eligibleWinners,SCENES,STEP,WIDTH,HEIGHT,clamp,text,scenes,StoryRoom:class{}};ui.window=ui;vm.createContext(ui);
 const uiCode=read('src/campaign/story/player.js').replace(/^import .*;\n/gm,'');await vm.runInContext('(async()=>{'+uiCode+';window.inspect={get:()=>state,set:v=>state=v,keys,terminal};})()',ui);
-el('soloStart').onclick();assert.equal(ui.inspect.get().phase,'prologue');for(let i=0;i<5;i++){now+=17;raf(now);}const completed=fresh();completed.phase='won';ui.inspect.set(completed);await ui.inspect.terminal();assert.equal(awards,1);await ui.inspect.terminal();assert.equal(awards,1);
+el('soloStart').onclick();assert.equal(ui.inspect.get().phase,'prologue');
+now+=17;raf(now);el('continue').click();
+for(let i=0;i<26;i++){now+=17;raf(now);}
+assert.equal(ui.inspect.get().frame,1,'Early Continue is retained until the next cutscene shot can open');
+el('pause').click();now+=17;raf(now);assert.equal(el('sceneArt').hidden,true);
+el('continue').click();now+=17;raf(now);assert.equal(el('sceneArt').hidden,false);const completed=fresh();completed.phase='won';ui.inspect.set(completed);await ui.inspect.terminal();await Promise.resolve();assert.equal(awards,1);await ui.inspect.terminal();assert.equal(awards,1);
 console.log('PASS story: full solo/co-op simulation, boss, unique pipes, both collision losses, reconnect/death/eligibility, wing easing, 5 locales, transactional 50/15 rewards, duplicates, offline retry, UID isolation, stale credits, player UI smoke');
 // Two transport instances share an in-memory RTDB. Tests actual room code, listeners,
 // input freshness and authority transfer; Firebase permissions are tested separately.

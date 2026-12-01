@@ -186,6 +186,12 @@
               "vy": {
                 ".validate": "newData.isNumber() && newData.val() >= -20 && newData.val() <= 20"
               },
+              "x": {
+                ".validate": "newData.isNumber() && ((newData.parent().parent().parent().child('meta/layout').val() === 'LANDSCAPE' && newData.val() >= 72 && newData.val() <= 168) || (newData.parent().parent().parent().child('meta/layout').val() === 'PORTRAIT' && newData.val() >= 22 && newData.val() <= 118))"
+              },
+              "dir": {
+                ".validate": "newData.val() === -1 || newData.val() === 1"
+              },
               "score": {
                 ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= newData.parent().child(\"tick\").val() / 10 && (!data.exists() || newData.val() >= data.val())"
               },
@@ -310,7 +316,7 @@
           ".validate": "newData.isString() && ((!data.exists() && newData.val() === 'lobby') || (data.val() === 'lobby' && newData.val() === 'running' && newData.parent().child('slots/0/connected').val() === true && newData.parent().child('slots/1/connected').val() === true) || (data.val() === 'running' && (newData.val() === 'won' || newData.val() === 'lost')))"
         },
         "state": {
-          ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && newData.exists() && root.child('campaignRooms').child($code).child('expiresAt').val() > now && root.child('campaignRooms').child($code).child('phase').val() === 'running' && root.child('campaignRooms').child($code).child('slots').child(root.child('campaignRooms').child($code).child('authority').val()).child('uid').val() === auth.uid",
+          ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && newData.exists() && root.child('campaignRooms').child($code).child('expiresAt').val() > now && newData.parent().child('phase').val() === 'running' && root.child('campaignRooms').child($code).child('slots').child(root.child('campaignRooms').child($code).child('authority').val()).child('uid').val() === auth.uid",
           ".validate": "newData.hasChildren(['seq','at','payload'])",
           "seq": {
             ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 10000000 && (!data.exists() || newData.val() > data.val())"

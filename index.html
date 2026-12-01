@@ -16,6 +16,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="styles/game.css">
+  <link rel="stylesheet" href="styles/flight.css">
   <link rel="stylesheet" href="styles/overlays.css">
   <link rel="stylesheet" href="styles/multiplayer.css">
   <link rel="stylesheet" href="styles/polish.css">
@@ -27,6 +28,7 @@
 
 <div id="fbMpInviteToasts" hidden aria-live="polite" aria-atomic="false"></div>
 <canvas id="c" tabindex="0" aria-label="High Fly"></canvas>
+<div id="soloFlightTouch" class="flight-touch" hidden><div><button type="button" data-flight="1" aria-label="Left">←</button><button type="button" data-flight="2" aria-label="Right">→</button></div><div><button type="button" data-flight="4" aria-label="Climb">↑</button><button type="button" data-flight="8" aria-label="Dive">↓</button></div></div>
 <input id="nick" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button id="accountBtn" type="button">ACCOUNT / ВХОД</button>
 
@@ -214,7 +216,6 @@
   <div id="fbMpCreate" hidden>
    <div class="mpSplit">
     <div class="mpField"><label for="fbMpCapacity">Players</label><select id="fbMpCapacity"><option value="3">3 players</option><option value="5" selected>5 players</option><option value="10">10 players</option></select></div>
-    <div class="mpField"><label for="fbMpLayout">Orientation</label><select id="fbMpLayout"><option value="PORTRAIT">Portrait</option><option value="LANDSCAPE">Landscape</option></select></div>
    </div>
    <div class="mpSplit"><div class="mpField"><label for="fbMpMap">Map</label><select id="fbMpMap"></select></div>
     <div class="mpField"><label for="fbMpDifficulty">Difficulty</label><select id="fbMpDifficulty"><option>EASY</option><option selected>NORMAL</option><option>HARD</option><option>EXTREME</option></select></div></div>
@@ -241,13 +242,15 @@
 
 
 <div id="fbMpRace" hidden role="dialog" aria-modal="true" aria-labelledby="fbMpRaceTitle">
- <div id="fbMpRaceTop"><div><strong id="fbMpRaceTitle">LAST BIRD STANDING</strong><small id="fbMpRaceSub" style="display:block">TAP / SPACE TO FLAP</small></div><div class="mpRaceActions"><button id="fbMpRaceFullscreen" type="button" aria-label="Toggle fullscreen">⛶ FULLSCREEN</button><button id="fbMpRaceExit" type="button">EXIT MATCH</button></div></div>
+ <div id="fbMpRaceTop"><div><strong id="fbMpRaceTitle">LAST BIRD STANDING</strong><small id="fbMpRaceSub" style="display:block"></small></div><div class="mpRaceActions"><button id="fbMpRaceFullscreen" type="button" aria-label="Toggle fullscreen">⛶ FULLSCREEN</button><button id="fbMpRaceExit" type="button">EXIT MATCH</button></div></div>
  <div id="fbMpRaceField"><canvas id="fbMpRaceCanvas" width="320" height="480" aria-label="Multiplayer flight course"></canvas></div>
+ <div id="raceFlightTouch" class="flight-touch" hidden><div><button type="button" data-flight="1" aria-label="Left">←</button><button type="button" data-flight="2" aria-label="Right">→</button></div><div><button type="button" data-flight="4" aria-label="Climb">↑</button><button type="button" data-flight="8" aria-label="Dive">↓</button></div></div>
  <div id="fbMpRaceScoreboard" aria-live="off"></div>
  <div id="fbMpRaceStatus" role="status" aria-live="polite"></div>
  <div id="fbMpSpectator" hidden><span id="fbMpSpectatorLabel" role="status"></span><div><button id="fbMpSpectatorPrev" type="button">◀</button><button id="fbMpSpectatorNext" type="button">▶</button></div></div>
  <div id="fbMpRaceFinal" hidden><div id="fbMpRaceFinalInner"><h2 id="fbMpRaceFinalTitle">MATCH RESULTS</h2><p id="fbMpRaceFinalSub"></p><p id="fbMpPersonalResult"></p><p id="fbMpRaceMyStats"></p><div id="fbMpResultsTimeLabel"></div><div id="fbMpRaceResults"></div><button id="fbMpRematch" type="button">REMATCH</button><button id="fbMpRaceExitFinal" type="button">EXIT TO MENU</button></div></div>
 </div>
+<script src="src/game/flight.js"></script>
 <script src="src/ui/viewport.js"></script>
 <script src="src/ui/graphics.js"></script>
 <script src="src/ui/map-art.js"></script>

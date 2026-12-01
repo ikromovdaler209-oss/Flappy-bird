@@ -10,6 +10,7 @@
 <div id="touch"><div class="group"><button data-action="left" aria-label="Лететь влево">←</button><button data-action="right" aria-label="Лететь вправо">→</button><button data-action="dive" aria-label="Пикировать">↓</button></div><div class="group"><button data-action="rise" style="background:#76612d">Вверх</button></div></div>
 <footer><span class="desktop">W / Space: вверх · S: вниз · A / D: влево / вправо · R: заново · Esc: пауза.</span> Удерживай для движения. Подъём без кулдауна. Плавный разгон и развороты. Без аккаунта и подключения к сети.</footer>
 <div id="rotate"><div><strong>Поверни устройство горизонтально</strong><p>Игра на паузе. После поворота нажми «Продолжить».</p><button id="rotateExit">В меню</button></div></div>
+<script src="src/game/flight.js"></script>
 <script>
 'use strict';
 const language=new URLSearchParams(location.search).get('lang')||'RU';
@@ -54,19 +55,13 @@ function finish(won){state=won?'won':'dead';clearInput();show(won?'Маршру�
 function step(dt){
  if(state!=='playing')return;
  syncRender();elapsed+=dt;
- const left=held('left'),right=held('right'),input=Number(right)-Number(left);
- if(input)bird.dir=input;
- bird.vx=smooth(bird.vx,input*175,input?.12:.08,dt);
- // Equal and opposite vertical thrust. W and Space share one action;
- // simultaneous up/down cancels thrust and leaves ordinary gravity.
+ const left=held('left'),right=held('right');
  const vertical=Number(held('dive'))-Number(held('rise'));
- if(vertical)bird.vy=smooth(bird.vy,vertical*300,.18,dt);
- else bird.vy=Math.min(340,bird.vy+350*dt);
+ const mask=(left?1:0)|(right?2:0)|(held('rise')?4:0)|(held('dive')?8:0);
+ bird.wingPhase=wingPhase;bird.wingPower=wingPower;
+ HighFlyFlight.advance(bird,mask,dt,1,reducedMotion);
+ wingPhase=bird.wingPhase;wingPower=bird.wingPower;
  if(vertical<0)riseTime+=dt;
- const powered=held('rise')&&!held('dive')&&bird.vy<0;
- wingPower=smooth(wingPower,powered?1:0,powered?.10:.22,dt);
- wingPhase=(wingPhase+Math.PI*2*((reducedMotion?2:3)+wingPower*(reducedMotion?3:6))*dt)%(Math.PI*2);
- bird.x+=bird.vx*dt;bird.y+=bird.vy*dt;
  for(const w of walls){const x=clamp(bird.x,w.x,w.x+w.w),y=clamp(bird.y,w.y,w.y+w.h);if((bird.x-x)**2+(bird.y-y)**2<R*R){finish(false);return}}
  const g=goals[goal];if(g&&Math.hypot(bird.x-g.x,bird.y-g.y)<70){goal++;if(goal===goals.length){finish(true);return}}
  lookAhead=smooth(lookAhead,bird.vx/175*100,.25,dt);

@@ -156,10 +156,10 @@ const mpSource=readFileSync(new URL('../src/multiplayer/multiplayer.js',import.m
 const listenerStart=mpSource.indexOf("window.addEventListener('keydown',e=>{\n if(!race");
 const listenerEnd=mpSource.indexOf('},true);',listenerStart)+9;
 let handler,flaps=0,exits=0,utilities=0;
-const mpScope={race:{},raceUI:{hidden:false},raceFlap:()=>flaps++,raceExitPrompt:()=>exits++,window:{
- addEventListener:(_,fn)=>handler=fn,flyingBirdInputAction:code=>preferences.action(cfg,code),flyingBirdUtilityAction:()=>utilities++}};
+const mpScope={race:{},raceUI:{hidden:false},raceInput:{keyDown:()=>flaps++},raceExitPrompt:()=>exits++,window:{
+ addEventListener:(_,fn)=>handler=fn,flyingBirdInputAction:code=>preferences.action(cfg,code),flyingBirdFlightKey:(code,action)=>action&&action!=='flap'?0:['KeyA','Space','KeyB'].includes(code)?4:0,flyingBirdUtilityAction:()=>utilities++}};
 vm.runInNewContext(mpSource.slice(listenerStart,listenerEnd),mpScope);
 const key=(code,extra={})=>handler({code,target:{closest:()=>false},preventDefault(){},stopImmediatePropagation(){},...extra});
 key('KeyB');key('Space');key('KeyB',{repeat:true});key('KeyB',{metaKey:true});
-assert.equal(flaps,1);key('Escape');assert.equal(exits,1);key('KeyW');assert.equal(utilities,1);
+assert.equal(flaps,2);key('Escape');assert.equal(exits,1);key('KeyW');assert.equal(utilities,1);
 console.log('PASS actual MP renderer filters only remote trails; MP keyboard honors remapping, repeat and browser shortcuts');

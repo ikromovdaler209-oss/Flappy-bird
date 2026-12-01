@@ -1,0 +1,50 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1222;color:#f4eee4;font:14px system-ui,sans-serif}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;gap:10px;align-items:center;min-height:49px;padding:6px 14px;border-bottom:1px solid #33465f}
+header h1{font-size:17px;margin:0;margin-right:auto;flex:none}
+header button{flex:none}
+button,input{font:inherit;color:inherit;background:#202b42;border:1px solid #7183a0;border-radius:8px;padding:8px 12px}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #ffd790;outline-offset:2px}
+button:disabled{cursor:default;opacity:.55}
+#hud{font-variant-numeric:tabular-nums;color:#ffdfab;text-align:right;font-size:12px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#stage{flex:1;position:relative;min-height:0;overflow:hidden;background:#0b1222}
+#world{width:100%;height:100%;display:block}
+#dialog,#lobby{position:absolute;inset:0;background:#090f1cae;display:grid;place-items:center;padding:10px}
+.card{position:relative;width:min(100%,620px);max-height:100%;overflow:auto;text-align:center;background:#172238f7;border:1px solid #7486a0;border-radius:12px;padding:18px 22px}
+.card h2{margin:0;color:#ffe1ae;font-size:clamp(18px,3vmin,29px)}
+.card p{line-height:1.45;margin:8px 0}
+#dialogText{white-space:pre-line;font-size:clamp(14px,2.7vmin,20px)}
+#dialog button,#soloStart,#coopStart{background:#ffda99;border-color:#ffda99;color:#211b28;font-weight:700}
+#sceneArt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 32%;pointer-events:none}
+#dialog.cinematic{align-items:end;background:#0b1325}
+.cinematic .card{width:min(790px,100%);padding:12px 20px;background:#111a2cf0;text-align:left;border-color:#c7a98885}
+.cinematic .card h2{font-size:clamp(15px,2.4vmin,21px)}
+.cinematic .dialog-actions{display:flex;justify-content:flex-end}
+#subtitle{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);max-width:calc(100% - 28px);width:max-content;padding:8px 14px;background:#101726e8;border:1px solid #8593ad70;border-radius:8px;text-align:center;line-height:1.35;pointer-events:none}
+#subtitle:empty,#roomCode:empty,#netError:empty{display:none}
+#touch{display:none;justify-content:space-between;padding:4px 12px;gap:12px;touch-action:none;border-top:1px solid #33465f}
+#touch div{display:flex;gap:7px}
+#touch button{min-width:47px;min-height:44px;padding:3px;font-size:22px;touch-action:none;user-select:none;-webkit-user-select:none}
+#touch button.held{background:#ffd992;color:#172038}
+footer{font-size:12px;color:#c7d3e9;padding:5px 14px;text-align:center}
+#rotate{display:none;position:fixed;inset:0;z-index:9;background:#111726;padding:20px;align-items:center;justify-content:center;text-align:center}
+#netError{color:#ffbc91}
+#roomCode{font:700 16px ui-monospace,monospace;user-select:all}
+#joinForm{margin:8px auto;display:flex;justify-content:center;gap:6px}
+#code{min-width:0;width:16ch;text-transform:uppercase;font-size:16px}
+@media (pointer:coarse){
+  #touch{display:flex}
+  footer{display:none}
+  header{min-height:40px;padding:3px 8px;gap:5px}
+  header h1{font-size:13px}
+  button,input{padding:5px 9px}
+  #hud{font-size:11px}
+  .card{padding:9px 14px}
+  .cinematic .card{padding:8px 12px}
+  #dialogText{margin:4px 0;font-size:13px}
+  #subtitle{font-size:12px;bottom:5px;padding:4px 7px}
+}
+@media (orientation:portrait){#rotate{display:flex}}

@@ -569,7 +569,7 @@
   };
   for (const lang of LANGS) Object.assign(I18N[lang], qualityText[lang]);
   // Settings labels are complete across all five supported languages.
-  const SETTINGS_EXTRA_TEXT = {"EN":{"TAB_GENERAL":"GENERAL","TAB_VISUAL":"GRAPHICS","TAB_KEYBOARD":"CONTROLS","FX_INTENSITY":"EFFECT INTENSITY","FX_FULL":"FULL","FX_BALANCED":"MODERATE","FX_MINIMAL":"MINIMAL","BACKGROUND_MODE":"BACKGROUND","BG_NORMAL":"NORMAL","BG_DIM":"DIMMED","OTHER_FX":"OTHERS’ TRAILS","OTHER_FULL":"FULL","OTHER_SIMPLE":"SIMPLE","OTHER_OFF":"OFF","UNCAPPED":"UNLIMITED","PREVIEW_LIVE":"LIVE PREVIEW · NO PROGRESS CHANGES","DISPLAY_RATE":"DISPLAY","KEY_FLAP":"FLAP","KEY_PAUSE":"PAUSE / EXIT","KEY_MUTE":"MUTE","KEY_FULLSCREEN":"FULLSCREEN","KEY_RESET":"RESET KEYS","KEY_WAIT":"PRESS A KEY","KEY_SPACE":"SPACE","KEY_HELP":"Click an action to change its key","KEY_CAPTURE_HELP":"A–Z, 0–9, Space, ↑ · Esc cancels","KEY_CONFLICT":"Key already assigned","KEY_INVALID":"Use a letter, digit, Space or ↑","MP_PAUSE_HELP":"In multiplayer, Pause opens the exit prompt"},"RU":{"TAB_GENERAL":"ОБЩИЕ","TAB_VISUAL":"ГРАФИКА","TAB_KEYBOARD":"УПРАВЛЕНИЕ","FX_INTENSITY":"СИЛА ЭФФЕКТОВ","FX_FULL":"ПОЛНАЯ","FX_BALANCED":"УМЕРЕННАЯ","FX_MINIMAL":"МИНИМАЛЬНАЯ","BACKGROUND_MODE":"ФОН","BG_NORMAL":"ОБЫЧНЫЙ","BG_DIM":"ПРИГЛУШЁННЫЙ","OTHER_FX":"СЛЕДЫ ДРУГИХ","OTHER_FULL":"ПОЛНЫЕ","OTHER_SIMPLE":"ПРОСТЫЕ","OTHER_OFF":"ВЫКЛ.","UNCAPPED":"БЕЗ ЛИМИТА","PREVIEW_LIVE":"ЖИВОЕ ПРЕВЬЮ · БЕЗ ИЗМЕНЕНИЯ ПРОГРЕССА","DISPLAY_RATE":"ЭКРАН","KEY_FLAP":"ВЗМАХ","KEY_PAUSE":"ПАУЗА / ВЫХОД","KEY_MUTE":"ЗВУК","KEY_FULLSCREEN":"ПОЛНЫЙ ЭКРАН","KEY_RESET":"СБРОСИТЬ КЛАВИШИ","KEY_WAIT":"НАЖМИ КЛАВИШУ","KEY_SPACE":"ПРОБЕЛ","KEY_HELP":"Нажми на действие, чтобы назначить клавишу","KEY_CAPTURE_HELP":"A–Z, 0–9, пробел, ↑ · Esc — отмена","KEY_CONFLICT":"Эта клавиша уже назначена","KEY_INVALID":"Выбери букву, цифру, пробел или ↑","MP_PAUSE_HELP":"В мультиплеере «Пауза» открывает запрос выхода"},"ZH":{"TAB_GENERAL":"通用","TAB_VISUAL":"画面","TAB_KEYBOARD":"操作","FX_INTENSITY":"特效强度","FX_FULL":"完整","FX_BALANCED":"适中","FX_MINIMAL":"最少","BACKGROUND_MODE":"背景","BG_NORMAL":"普通","BG_DIM":"调暗","OTHER_FX":"其他玩家尾迹","OTHER_FULL":"完整","OTHER_SIMPLE":"简化","OTHER_OFF":"关闭","UNCAPPED":"不限帧率","PREVIEW_LIVE":"实时预览 · 不改变进度","DISPLAY_RATE":"屏幕","KEY_FLAP":"拍翅","KEY_PAUSE":"暂停 / 退出","KEY_MUTE":"声音","KEY_FULLSCREEN":"全屏","KEY_RESET":"重置按键","KEY_WAIT":"请按键","KEY_SPACE":"空格","KEY_HELP":"点击操作以更改按键","KEY_CAPTURE_HELP":"A–Z、0–9、空格、↑ · Esc 取消","KEY_CONFLICT":"按键已被使用","KEY_INVALID":"请选择字母、数字、空格或 ↑","MP_PAUSE_HELP":"多人模式中暂停键会打开退出确认"},"ES":{"TAB_GENERAL":"GENERAL","TAB_VISUAL":"GRÁFICOS","TAB_KEYBOARD":"CONTROLES","FX_INTENSITY":"EFECTOS","FX_FULL":"COMPLETOS","FX_BALANCED":"MODERADOS","FX_MINIMAL":"MÍNIMOS","BACKGROUND_MODE":"FONDO","BG_NORMAL":"NORMAL","BG_DIM":"ATENUADO","OTHER_FX":"RASTROS AJENOS","OTHER_FULL":"COMPLETOS","OTHER_SIMPLE":"SIMPLES","OTHER_OFF":"NO","UNCAPPED":"SIN LÍMITE","PREVIEW_LIVE":"VISTA EN VIVO · NO CAMBIA EL PROGRESO","DISPLAY_RATE":"PANTALLA","KEY_FLAP":"ALETEAR","KEY_PAUSE":"PAUSA / SALIR","KEY_MUTE":"SONIDO","KEY_FULLSCREEN":"PANTALLA COMPLETA","KEY_RESET":"RESTABLECER TECLAS","KEY_WAIT":"PULSA UNA TECLA","KEY_SPACE":"ESPACIO","KEY_HELP":"Pulsa una acción para cambiar su tecla","KEY_CAPTURE_HELP":"A–Z, 0–9, espacio, ↑ · Esc cancela","KEY_CONFLICT":"Tecla ya asignada","KEY_INVALID":"Elige una letra, número, espacio o ↑","MP_PAUSE_HELP":"En multijugador, Pausa abre la confirmación de salida"},"PT":{"TAB_GENERAL":"GERAL","TAB_VISUAL":"GRÁFICOS","TAB_KEYBOARD":"CONTROLES","FX_INTENSITY":"EFEITOS","FX_FULL":"COMPLETOS","FX_BALANCED":"MODERADOS","FX_MINIMAL":"MÍNIMOS","BACKGROUND_MODE":"FUNDO","BG_NORMAL":"NORMAL","BG_DIM":"ESCURECIDO","OTHER_FX":"RASTROS ALHEIOS","OTHER_FULL":"COMPLETOS","OTHER_SIMPLE":"SIMPLES","OTHER_OFF":"NÃO","UNCAPPED":"SEM LIMITE","PREVIEW_LIVE":"PRÉVIA AO VIVO · SEM ALTERAR O PROGRESSO","DISPLAY_RATE":"TELA","KEY_FLAP":"BATER ASAS","KEY_PAUSE":"PAUSA / SAIR","KEY_MUTE":"SOM","KEY_FULLSCREEN":"TELA CHEIA","KEY_RESET":"REDEFINIR TECLAS","KEY_WAIT":"PRESSIONE UMA TECLA","KEY_SPACE":"ESPAÇO","KEY_HELP":"Clique em uma ação para mudar sua tecla","KEY_CAPTURE_HELP":"A–Z, 0–9, espaço, ↑ · Esc cancela","KEY_CONFLICT":"Tecla já atribuída","KEY_INVALID":"Escolha letra, número, espaço ou ↑","MP_PAUSE_HELP":"No multijogador, Pausa abre a confirmação de saída"}};
+  const SETTINGS_EXTRA_TEXT = {"EN":{"TAB_GENERAL":"GENERAL","TAB_VISUAL":"GRAPHICS","TAB_KEYBOARD":"CONTROLS","FX_INTENSITY":"EFFECT INTENSITY","FX_FULL":"FULL","FX_BALANCED":"MODERATE","FX_MINIMAL":"MINIMAL","BACKGROUND_MODE":"BACKGROUND","BG_NORMAL":"NORMAL","BG_DIM":"DIMMED","OTHER_FX":"OTHERS’ TRAILS","OTHER_FULL":"FULL","OTHER_SIMPLE":"SIMPLE","OTHER_OFF":"OFF","UNCAPPED":"UNLIMITED","PREVIEW_LIVE":"LIVE PREVIEW · NO PROGRESS CHANGES","DISPLAY_RATE":"DISPLAY","KEY_FLAP":"CLIMB","KEY_PAUSE":"PAUSE / EXIT","KEY_MUTE":"MUTE","KEY_FULLSCREEN":"FULLSCREEN","KEY_RESET":"RESET KEYS","KEY_WAIT":"PRESS A KEY","KEY_SPACE":"SPACE","KEY_HELP":"Click an action to change its key","KEY_CAPTURE_HELP":"A–Z, 0–9, Space, ↑ · Esc cancels","KEY_CONFLICT":"Key already assigned","KEY_INVALID":"Use a letter, digit, Space or ↑","MP_PAUSE_HELP":"In multiplayer, Pause opens the exit prompt"},"RU":{"TAB_GENERAL":"ОБЩИЕ","TAB_VISUAL":"ГРАФИКА","TAB_KEYBOARD":"УПРАВЛЕНИЕ","FX_INTENSITY":"СИЛА ЭФФЕКТОВ","FX_FULL":"ПОЛНАЯ","FX_BALANCED":"УМЕРЕННАЯ","FX_MINIMAL":"МИНИМАЛЬНАЯ","BACKGROUND_MODE":"ФОН","BG_NORMAL":"ОБЫЧНЫЙ","BG_DIM":"ПРИГЛУШЁННЫЙ","OTHER_FX":"СЛЕДЫ ДРУГИХ","OTHER_FULL":"ПОЛНЫЕ","OTHER_SIMPLE":"ПРОСТЫЕ","OTHER_OFF":"ВЫКЛ.","UNCAPPED":"БЕЗ ЛИМИТА","PREVIEW_LIVE":"ЖИВОЕ ПРЕВЬЮ · БЕЗ ИЗМЕНЕНИЯ ПРОГРЕССА","DISPLAY_RATE":"ЭКРАН","KEY_FLAP":"ПОДЪЁМ","KEY_PAUSE":"ПАУЗА / ВЫХОД","KEY_MUTE":"ЗВУК","KEY_FULLSCREEN":"ПОЛНЫЙ ЭКРАН","KEY_RESET":"СБРОСИТЬ КЛАВИШИ","KEY_WAIT":"НАЖМИ КЛАВИШУ","KEY_SPACE":"ПРОБЕЛ","KEY_HELP":"Нажми на действие, чтобы назначить клавишу","KEY_CAPTURE_HELP":"A–Z, 0–9, пробел, ↑ · Esc — отмена","KEY_CONFLICT":"Эта клавиша уже назначена","KEY_INVALID":"Выбери букву, цифру, пробел или ↑","MP_PAUSE_HELP":"В мультиплеере «Пауза» открывает запрос выхода"},"ZH":{"TAB_GENERAL":"通用","TAB_VISUAL":"画面","TAB_KEYBOARD":"操作","FX_INTENSITY":"特效强度","FX_FULL":"完整","FX_BALANCED":"适中","FX_MINIMAL":"最少","BACKGROUND_MODE":"背景","BG_NORMAL":"普通","BG_DIM":"调暗","OTHER_FX":"其他玩家尾迹","OTHER_FULL":"完整","OTHER_SIMPLE":"简化","OTHER_OFF":"关闭","UNCAPPED":"不限帧率","PREVIEW_LIVE":"实时预览 · 不改变进度","DISPLAY_RATE":"屏幕","KEY_FLAP":"上升","KEY_PAUSE":"暂停 / 退出","KEY_MUTE":"声音","KEY_FULLSCREEN":"全屏","KEY_RESET":"重置按键","KEY_WAIT":"请按键","KEY_SPACE":"空格","KEY_HELP":"点击操作以更改按键","KEY_CAPTURE_HELP":"A–Z、0–9、空格、↑ · Esc 取消","KEY_CONFLICT":"按键已被使用","KEY_INVALID":"请选择字母、数字、空格或 ↑","MP_PAUSE_HELP":"多人模式中暂停键会打开退出确认"},"ES":{"TAB_GENERAL":"GENERAL","TAB_VISUAL":"GRÁFICOS","TAB_KEYBOARD":"CONTROLES","FX_INTENSITY":"EFECTOS","FX_FULL":"COMPLETOS","FX_BALANCED":"MODERADOS","FX_MINIMAL":"MÍNIMOS","BACKGROUND_MODE":"FONDO","BG_NORMAL":"NORMAL","BG_DIM":"ATENUADO","OTHER_FX":"RASTROS AJENOS","OTHER_FULL":"COMPLETOS","OTHER_SIMPLE":"SIMPLES","OTHER_OFF":"NO","UNCAPPED":"SIN LÍMITE","PREVIEW_LIVE":"VISTA EN VIVO · NO CAMBIA EL PROGRESO","DISPLAY_RATE":"PANTALLA","KEY_FLAP":"SUBIR","KEY_PAUSE":"PAUSA / SALIR","KEY_MUTE":"SONIDO","KEY_FULLSCREEN":"PANTALLA COMPLETA","KEY_RESET":"RESTABLECER TECLAS","KEY_WAIT":"PULSA UNA TECLA","KEY_SPACE":"ESPACIO","KEY_HELP":"Pulsa una acción para cambiar su tecla","KEY_CAPTURE_HELP":"A–Z, 0–9, espacio, ↑ · Esc cancela","KEY_CONFLICT":"Tecla ya asignada","KEY_INVALID":"Elige una letra, número, espacio o ↑","MP_PAUSE_HELP":"En multijugador, Pausa abre la confirmación de salida"},"PT":{"TAB_GENERAL":"GERAL","TAB_VISUAL":"GRÁFICOS","TAB_KEYBOARD":"CONTROLES","FX_INTENSITY":"EFEITOS","FX_FULL":"COMPLETOS","FX_BALANCED":"MODERADOS","FX_MINIMAL":"MÍNIMOS","BACKGROUND_MODE":"FUNDO","BG_NORMAL":"NORMAL","BG_DIM":"ESCURECIDO","OTHER_FX":"RASTROS ALHEIOS","OTHER_FULL":"COMPLETOS","OTHER_SIMPLE":"SIMPLES","OTHER_OFF":"NÃO","UNCAPPED":"SEM LIMITE","PREVIEW_LIVE":"PRÉVIA AO VIVO · SEM ALTERAR O PROGRESSO","DISPLAY_RATE":"TELA","KEY_FLAP":"SUBIR","KEY_PAUSE":"PAUSA / SAIR","KEY_MUTE":"SOM","KEY_FULLSCREEN":"TELA CHEIA","KEY_RESET":"REDEFINIR TECLAS","KEY_WAIT":"PRESSIONE UMA TECLA","KEY_SPACE":"ESPAÇO","KEY_HELP":"Clique em uma ação para mudar sua tecla","KEY_CAPTURE_HELP":"A–Z, 0–9, espaço, ↑ · Esc cancela","KEY_CONFLICT":"Tecla já atribuída","KEY_INVALID":"Escolha letra, número, espaço ou ↑","MP_PAUSE_HELP":"No multijogador, Pausa abre a confirmação de saída"}};
   for(const lang of LANGS)Object.assign(I18N[lang],SETTINGS_EXTRA_TEXT[lang]);
   const SETTINGS_POLISH_TEXT = {
     EN:{GRAPHICS_QUALITY:'GRAPHICS QUALITY',SCREEN_SHAKE:'SCREEN SHAKE',UI_SCALE:'UI SCALE',MEDIUM:'MEDIUM',SMALL:'SMALL',LARGE:'LARGE',ULTRA:'ULTRA'},
@@ -623,7 +623,11 @@
   if (!skinOK(cfg.skin)) cfg.skin = 0;
   if (!mapOK(cfg.map)) cfg.map = 'CITY';
 
-  const bird = { x: 70, y: 200, w: 20, h: 16, vy: 0, rot: 0 };
+  const flight = window.HighFlyFlight;
+  const bird = { x: 70, y: 200, w: 20, h: 16, vx: 0, vy: 0, dir: 1, wingPower: 0, wingPhase: 0, rot: 0 };
+  const anchorX = () => L ? 120 : 70;
+  const flightTouch = document.getElementById('soloFlightTouch');
+  const flightInput = flight.controls(flightTouch, bit => act(bit));
   const speed = () => (2 + Math.min(score * 0.04, 1.4)) * DIFF[cfg.diff].spd * (cfg.diff === 'EXTREME' ? extremeSpeedMultiplier() : 1 + hardTier() * 0.052);
 
   function layout(
@@ -641,7 +645,8 @@
     GROUND = H - (land ? 44 : 50);
     SPACING = land ? 230 : 175;
     GMAX = land ? 128 : 150; GMIN = land ? 95 : 105;
-    bird.x = land ? 120 : 70;
+    bird.x = anchorX();
+    bird.vx = 0;
     TW = W + 100;
     stars = Array.from({ length: Math.round(W * H / 3400) }, () => ({
       x: Math.random() * W, y: Math.random() * (GROUND - 80),
@@ -681,7 +686,7 @@ if (!initialized) {
     p.oy = p.y;
   }
 
-  prev.by = bird.y;
+  prev.x = bird.x; prev.by = bird.y;
   prev.br = bird.rot;
   prev.gx = groundX;
   prev.bx = bgX;
@@ -760,7 +765,7 @@ if (!initialized) {
 
   // ---------- Game logic ----------
   function flap() {
-    bird.vy = -4.4; save.flaps++;
+    save.flaps++;
     tone(380, 640, 0.1);
     burst(bird.x + 2, bird.y + bird.h, 4, 1.2, 18, ['#fff', '#ffe98a']);
     // A brief, capped pulse on each actual flap makes premium trails respond to input.
@@ -769,8 +774,8 @@ if (!initialized) {
       const n=particleLevel()===1?2:3;
       for(let j=0;j<n;j++){
         const life=16+j*3;
-        trailParticles.push({x:bird.x-6-j*2,y:bird.y+bird.h*.5,
-          vx:-2.3-j*.37,vy:(j-1)*.65-.24,life,max:life,
+        trailParticles.push({x:bird.x+bird.w/2-bird.dir*(bird.w/2+6+j*2),y:bird.y+bird.h*.5,
+          vx:-bird.dir*(2.3+j*.37),vy:(j-1)*.65-.24,life,max:life,
           col:t.colors[j%t.colors.length],size:5.1+j*.2,k:cfg.trail,i:(ticks+j*3)|0,flare:true});
       }
     }
@@ -782,7 +787,7 @@ if (!initialized) {
   // minimum safe gap and moving-pipe amplitudes to bound each height change.
   function spawnPipe() {
     const D = DIFF[cfg.diff];
-    const gap = cfg.diff === 'EXTREME' ? extremeGap() : cfg.diff === 'HARD' ? hardGap() : Math.max(GMIN + D.gap, GMAX + D.gap - score * 1.2);
+    const gap = flight.classicGap * (cfg.diff === 'EXTREME' ? extremeGap() : cfg.diff === 'HARD' ? hardGap() : Math.max(GMIN + D.gap, GMAX + D.gap - score * 1.2));
     const movingChance = cfg.diff === 'EXTREME' ? Math.min(0.72, 0.40 + extremeTier() * 0.032) : Math.min(.72,.45+hardTier()*.032);
     const moving = score >= D.mv && Math.random() < movingChance;
     const m = moving ? (cfg.diff === 'EXTREME' ? Math.min(28, 18 + extremeTier()) : Math.min(28,22+hardTier())) : 0;
@@ -825,20 +830,23 @@ if (!initialized) {
     saveGame();
     focus = 0;
     if (onGround) { state = 'GAMEOVER'; overAt = performance.now(); }
-    else { state = 'DEAD'; bird.vy = -2.5; }
+    else { state = 'DEAD'; bird.vy = -150; }
+    flightInput.clear();
   }
 
   function reset() {
     pipes = []; particles = []; trailParticles = [];
     score = 0; newBest = false; runPink = 0;
-    bird.y = H * 0.42; bird.vy = 0; bird.rot = 0;
+    flightInput.clear();
+    Object.assign(bird,{x:anchorX(),y:H*.42,vx:0,vy:0,dir:1,wingPower:0,wingPhase:0,rot:0});
     state = 'READY';
   }
 
-  function act() {
+  function act(bit) {
+    if (screen || window.highFlyOrientationBlocked?.() || !['READY','PLAYING'].includes(state)) return;
     initAudio();
-    if (state === 'READY') { state = 'PLAYING'; flap(); }
-    else if (state === 'PLAYING') flap();
+    if (state === 'READY') state = 'PLAYING';
+    if (bit === flight.RISE) flap();
   }
 
 
@@ -863,8 +871,8 @@ if (!initialized) {
         for(let i=0;i<emitted;i++){
           if(t.id==='HEART'&&ticks%3)continue;
           const life=premium?23+Math.random()*15:17+Math.random()*16;
-          trailParticles.push({x:bird.x-4,y:bird.y+bird.h/2+(Math.random()-.5)*(premium?7:9),
-            vx:-1.3-Math.random()*1.5,vy:(Math.random()-.5)*1.2,
+          trailParticles.push({x:bird.x+bird.w/2-bird.dir*(bird.w/2+4),y:bird.y+bird.h/2+(Math.random()-.5)*(premium?7:9),
+            vx:-bird.dir*(1.3+Math.random()*1.5),vy:(Math.random()-.5)*1.2,
             life,max:premium?life:33,col:t.colors[Math.floor(Math.random()*t.colors.length)],
             size:premium?3+Math.random()*2.1:2+Math.random()*3,k:t.id,i:(ticks+i)|0});
         }
@@ -892,9 +900,7 @@ if (!initialized) {
 
     if (state === 'PLAYING') {
       groundX += spd; bgX += 0.4;
-      bird.vy = Math.min(bird.vy + 0.26, 7.5);
-      bird.y += bird.vy;
-      if (bird.y < 0) { bird.y = 0; bird.vy = 0; }
+      if(flight.arcade(bird,flightInput.mask,anchorX(),GROUND,bird.h)){die(true);return;}
 
       if (!pipes.length || pipes[pipes.length - 1].x < W - SPACING) spawnPipe();
 
@@ -904,7 +910,7 @@ if (!initialized) {
         p.phase += 0.04 + (cfg.diff === 'EXTREME' ? extremeTier() * 0.0015 : hardTier() * .0015);
         p.top = p.base + Math.sin(p.phase) * p.amp;
         if (hx + hw > p.x - 4 && hx < p.x + PW + 4) {
-          if (hy < p.top || hy + hh > p.top + p.gap) die(false);
+          if (hy < p.top || hy + hh > p.top + p.gap) {die(false);return;}
         }
         // One collectible coin sits in the centre of every pipe gap.
         const coinX = p.x + PW / 2, coinY = p.top + p.gap / 2;
@@ -926,11 +932,10 @@ if (!initialized) {
         }
       }
       pipes = pipes.filter(p => p.x + PW + 4 > 0);
-      if (bird.y + bird.h >= GROUND) { bird.y = GROUND - bird.h; die(true); }
     }
     else if (state === 'DEAD') {
-      bird.vy += 0.4;
-      bird.y += bird.vy;
+      bird.vy += 24;
+      bird.y += bird.vy / 60;
       if (bird.y + bird.h >= GROUND) {
         bird.y = GROUND - bird.h;
         state = 'GAMEOVER'; overAt = performance.now();
@@ -938,7 +943,7 @@ if (!initialized) {
       }
     }
 
-    const target = state === 'READY' ? 0 : Math.max(-0.45, Math.min(1.3, bird.vy * 0.09));
+    const target = state === 'READY' ? 0 : Math.max(-0.45, Math.min(1.3, bird.vy * 0.0015));
     bird.rot += (target - bird.rot) * (bird.vy < 0 ? 0.22 : 0.16);
   }
 
@@ -1233,9 +1238,10 @@ if (!initialized) {
     ctx.save();
     const sk = SKINS[skinOK(cfg.skin) ? cfg.skin : 0];
     ctx.translate(Math.floor(bird.x + bird.w / 2), Math.floor(bird.y + bird.h / 2));
-    ctx.rotate(bird.rot);
-    const f = state === 'GAMEOVER' || state === 'DEAD' ? 1 : Math.floor(ticks / 5) % 3;
-    const wy = (f - 1) * 3;
+    ctx.rotate(bird.rot*bird.dir);
+    ctx.scale(bird.dir,1);
+    const wy = state === 'PLAYING' ? Math.sin(bird.wingPhase) * (1.2 + 1.8 * bird.wingPower)
+      : state === 'READY' ? Math.sin(ticks*.25)*1.2 : 0;
     birdShapes(sk, wy);
     ctx.restore();
   }
@@ -3412,7 +3418,9 @@ function toggleFS() {
 
   function drawUI() {
     btns = [];
-    const blink = Math.floor(ticks / 30) % 2 === 0;
+    const mobile = coarsePointer.matches;
+    flightTouch.hidden = !mobile || !!screen || !['READY','PLAYING'].includes(state);
+    if (!flightTouch.hidden && flightTouch.lang !== cfg.lang) { flightTouch.lang=cfg.lang;flightInput.label(cfg.lang); }
 
     // The account shortcut belongs exclusively to the main menu.
     const accountShortcut=document.getElementById('accountBtn');
@@ -3425,7 +3433,7 @@ function toggleFS() {
 
     if (state === 'READY' && !screen) {
       const py = L ? 250 : 320;
-      if (blink) txt(keyLabel(cfg.keyBindings.flap)+' / '+tr('SPACE_CLICK_TAP').split(' / ').slice(1).join(' / '), W / 2, py, cfg.lang === 'EN' ? 16 : 12);
+      txtFit(window.flyingBirdFlightHint(mobile), W/2,py,mobile?15:12,W-24,'#fff','center');
       txt(tr('BEST') + ' ' + bestNow(), W / 2, py + 30, 16);
     }
 
@@ -3565,8 +3573,8 @@ function toggleFS() {
     if (b.id !== 'reset') resetArmed = false;
     b.fn(1);
   }
-  function pointer(p) {
-    if (!p || window.flyingBirdMpRaceActive || (window.flyingBirdCampaignActive || (window.flyingBirdTrainingActive || window.flyingBirdStoryActive))) return;
+  function pointer(p,e) {
+    if (!p || window.highFlyOrientationBlocked?.() || window.flyingBirdMpRaceActive || (window.flyingBirdCampaignActive || (window.flyingBirdTrainingActive || window.flyingBirdStoryActive))) return;
     if (uiHitboxesStale) {uiHitboxesStale=false;draw();}
     initAudio();
     uiHoverPoint={...p,touch:true,at:performance.now()};
@@ -3575,15 +3583,19 @@ function toggleFS() {
     const i = hit(p);
     if (i >= 0) { focus = i; press(i); return; }
     if (screen || state === 'GAMEOVER') return;
-    if (state === 'PLAYING' && p.x < 36 && p.y < 36) { screen = 'PAUSE'; focus = 0; return; }
-    act();
+    if (state === 'PLAYING' && p.x < 36 && p.y < 36) { pauseFlight(); return; }
+    if (e.pointerType !== 'touch') {
+      canvas.setPointerCapture(e.pointerId);
+      flightInput.keyDown('pointer',flight.RISE);
+      act(flight.RISE);
+    }
   }
   // Unified pointer handling avoids duplicate synthetic mouse clicks after a touch.
   canvas.addEventListener('pointerdown', e => {
     if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
     e.preventDefault();
     canvas.focus({preventScroll:true});
-    pointer(pt(e));
+    pointer(pt(e),e);
   }, { passive: false });
   canvas.addEventListener('pointermove', e => {
     if(e.pointerType === 'touch') return;
@@ -3593,10 +3605,22 @@ function toggleFS() {
     const i=hit(point);if(i>=0)focus=i;
   });
   canvas.addEventListener('pointerleave',()=>{uiHoverPoint=null;});
-  canvas.addEventListener('pointercancel',()=>{uiHoverPoint=null;});
+  for(const event of ['pointercancel','pointerup','lostpointercapture'])
+    canvas.addEventListener(event,()=>{uiHoverPoint=null;flightInput.keyUp('pointer');});
+  window.addEventListener('keyup',e=>flightInput.keyUp(e.code));
+  window.flyingBirdFlightKey=(code,action=window.flyingBirdInputAction(code))=>
+    action && action!=='flap' ? 0 : flight.keys[code]||(action==='flap'?flight.RISE:0);
+  window.flyingBirdFlightHint=mobile=>{
+    const labels=flight.labels(cfg.lang),binding=cfg.keyBindings.flap;
+    return mobile ? labels[1] : labels[0]+(!flight.keys[binding]?' · '+keyLabel(binding):'');
+  };
+  function pauseFlight() {
+    flightInput.clear();
+    if(state==='PLAYING'&&!screen){screen='PAUSE';focus=0;}
+  }
 
   window.addEventListener('keydown', e => {
-    if (window.flyingBirdMpRaceActive || (window.flyingBirdCampaignActive || (window.flyingBirdTrainingActive || window.flyingBirdStoryActive)) || editing ||
+    if (window.highFlyOrientationBlocked?.() || window.flyingBirdMpRaceActive || (window.flyingBirdCampaignActive || (window.flyingBirdTrainingActive || window.flyingBirdStoryActive)) || editing ||
         e.target.closest?.('input, textarea, select, button, [contenteditable="true"]') ||
         document.querySelector('[role="dialog"]:not([hidden])')) return;
     const k=e.code,nav=screen||state==='GAMEOVER',n=btns.length||1;
@@ -3610,7 +3634,8 @@ function toggleFS() {
       return;
     }
     const action=window.flyingBirdInputAction(k);
-    if(action||['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter','KeyW','KeyS'].includes(k))e.preventDefault();
+    const bit=window.flyingBirdFlightKey(k,action);
+    if(action||bit||k==='Enter')e.preventDefault();
     if(e.repeat&&!(nav&&(k==='ArrowLeft'||k==='ArrowRight')))return;
     initAudio();
     if(nav){
@@ -3623,12 +3648,13 @@ function toggleFS() {
       else if(action==='mute'||action==='fullscreen')window.flyingBirdUtilityAction(action);
       return;
     }
-    if(action==='flap')act();
-    else if(action==='pause'&&state==='PLAYING'){screen='PAUSE';focus=0;}
+    if(bit){flightInput.keyDown(k,bit);act(bit);}
+    else if(action==='pause')pauseFlight();
     else if(action==='mute'||action==='fullscreen')window.flyingBirdUtilityAction(action);
   });
-  window.flyingBirdPauseForOverlay=()=>{if(state==='PLAYING'&&!screen){screen='PAUSE';focus=0;}};
-  window.addEventListener('blur', () => { bindingCapture=null; if (state === 'PLAYING' && !screen) { screen = 'PAUSE'; focus = 0; } });
+  window.flyingBirdPauseForOverlay=pauseFlight;
+  window.addEventListener('blur', () => { bindingCapture=null;pauseFlight(); });
+  window.addEventListener('highfly:orientation',()=>{if(window.highFlyOrientationBlocked())pauseFlight();});
 
   // ---------- Sizing: picks portrait or 16:9 by window shape ----------
   function fit() {
@@ -3652,23 +3678,13 @@ function toggleFS() {
   const mobile = window.matchMedia('(pointer: coarse)').matches;
   document.body.classList.toggle('mobile', mobile);
 
-  const land = vw / vh >= 1.15;
+  const land = mobile || vw / vh >= 1.15;
 
   let width = land ? 640 : 320;
   let height = land ? 360 : 480;
   let scale;
 
-  if (mobile) {
-    // Portrait fills phone width; landscape uses a stable 16:9 canvas,
-    // preventing ultra-wide layouts and clipped menus on rotated devices.
-    scale = Math.min(vw / width, vh / height);
-    if (!land) {
-      width = vw / scale;
-      height = vh / scale;
-    }
-  } else {
-    scale = Math.min(vw / (width + 8), vh / (height + 8));
-  }
+  scale = mobile ? Math.min(vw / width, vh / height) : Math.min(vw / (width + 8), vh / (height + 8));
 
   if (
     !editing &&
@@ -3733,7 +3749,7 @@ fit();
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       cancelAnimationFrame(loopRaf); loopRaf = 0;
-      if (state === 'PLAYING' && !screen) { screen = 'PAUSE'; focus = 0; }
+      pauseFlight();
       if (AC?.state === 'running') AC.suspend().catch(() => {});
     } else {
       last = performance.now(); acc = 0; nextDraw = last;
@@ -3756,9 +3772,9 @@ fit();
     return window.HighFlyPreferences.fpsOptions(displayHz(),cfg.fps);
   }
 
-  const prev = { by: 0, br: 0, gx: 0, bx: 0 };
+  const prev = { x: 0, by: 0, br: 0, gx: 0, bx: 0 };
   function snap() {
-    prev.by = bird.y; prev.br = bird.rot; prev.gx = groundX; prev.bx = bgX;
+    prev.x = bird.x; prev.by = bird.y; prev.br = bird.rot; prev.gx = groundX; prev.bx = bgX;
     for (const p of pipes) { p.px = p.x; p.pt = p.top; }
     for (const q of particles) { q.ox = q.x; q.oy = q.y; }
     for (const w of weather) { w.ox = w.x; w.oy = w.y; }
@@ -3766,15 +3782,15 @@ fit();
   const lerp = (a, b, t) => (a === undefined || Math.abs(b - a) > 60 ? b : a + (b - a) * t);
   function drawInterp(a) {
     if (a >= 1 || a <= 0) { draw(); return; }
-    const sv = { by: bird.y, br: bird.rot, gx: groundX, bx: bgX };
+    const sv = { x:bird.x, by: bird.y, br: bird.rot, gx: groundX, bx: bgX };
     const ps = pipes.map(p => [p.x, p.top]), qs = particles.map(q => [q.x, q.y]), ws = weather.map(w => [w.x, w.y]);
-    bird.y = lerp(prev.by, bird.y, a); bird.rot = lerp(prev.br, bird.rot, a);
+    bird.x = lerp(prev.x,bird.x,a); bird.y = lerp(prev.by, bird.y, a); bird.rot = lerp(prev.br, bird.rot, a);
     groundX = lerp(prev.gx, groundX, a); bgX = lerp(prev.bx, bgX, a);
     pipes.forEach(p => { p.x = lerp(p.px, p.x, a); p.top = lerp(p.pt, p.top, a); });
     particles.forEach(q => { q.x = lerp(q.ox, q.x, a); q.y = lerp(q.oy, q.y, a); });
     weather.forEach(w => { w.x = lerp(w.ox, w.x, a); w.y = lerp(w.oy, w.y, a); });
     try { draw(); } finally {
-      bird.y = sv.by; bird.rot = sv.br; groundX = sv.gx; bgX = sv.bx;
+      bird.x = sv.x; bird.y = sv.by; bird.rot = sv.br; groundX = sv.gx; bgX = sv.bx;
       pipes.forEach((p, i) => { p.x = ps[i][0]; p.top = ps[i][1]; });
       particles.forEach((q, i) => { q.x = qs[i][0]; q.y = qs[i][1]; });
       weather.forEach((w, i) => { w.x = ws[i][0]; w.y = ws[i][1]; });
@@ -3786,7 +3802,7 @@ fit();
     last = now;
     // In multiplayer the shared Canvas renderer runs its own animation loop.
     // Do not simulate/redraw the hidden solo world at the same time.
-    if (window.flyingBirdMpRaceActive || (window.flyingBirdCampaignActive || (window.flyingBirdTrainingActive || window.flyingBirdStoryActive))) {
+    if (window.highFlyOrientationBlocked?.() || window.flyingBirdMpRaceActive || (window.flyingBirdCampaignActive || (window.flyingBirdTrainingActive || window.flyingBirdStoryActive))) {
       acc=0;
       loopRaf = requestAnimationFrame(loop);
       return;
@@ -3888,8 +3904,9 @@ fit();
         for(let i=0;i<count;i++){
           if(type==='HEART'&&Math.random()<.5)continue;
           const life=premium?23+Math.random()*15:17+Math.random()*16;
-          track.particles.push({x:player.x-4+Math.random()*3,y:player.y+8+(Math.random()-.5)*(premium?7:9),
-            vx:-1.3-Math.random()*1.5,vy:(Math.random()-.5)*1.2,
+          const dir=player.dir===-1?-1:1;
+          track.particles.push({x:player.x+10-dir*(14-Math.random()*3),y:player.y+8+(Math.random()-.5)*(premium?7:9),
+            vx:-dir*(1.3+Math.random()*1.5),vy:(Math.random()-.5)*1.2,
             life,max:life,col:def.colors[Math.floor(Math.random()*def.colors.length)],
             size:premium?3+Math.random()*2.1:2+Math.random()*3,k:type,i:Math.floor(now/16)+i,
             opacity:Math.max(0,Math.min(1,Number(player.alpha??1)))});
@@ -3938,8 +3955,10 @@ fit();
           g.save();
           g.globalAlpha=Math.max(0,Math.min(1,Number(player.alpha)||1));
           g.translate(Math.round(player.x+10),Math.round(player.y+8));
-          g.rotate(Math.max(-.65,Math.min(1.2,Number(player.rotation)||0)));
-          birdShapes(sk,(Math.floor(ticks/5)%3-1)*3);
+          const dir=player.dir===-1?-1:1;
+          g.rotate(dir*Math.max(-.65,Math.min(1.2,Number(player.rotation)||0)));
+          g.scale(dir,1);
+          birdShapes(sk,Number.isFinite(player.wing)?player.wing:Math.sin(ticks*.25)*1.2);
           g.restore();
         }
           } finally {g.restore();}

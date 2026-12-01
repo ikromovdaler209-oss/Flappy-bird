@@ -1,3 +1,5 @@
+import '../game/flight.js';
+const {classicGap} = globalThis.HighFlyFlight;
 // Multiplayer's deterministic equivalents of Solo's DIFF, speed(), hardGap()
 // and extremeGap().  Only shared pipe counts and room layout are used: no
 // client clock, frame rate or random state can change another player's course.
@@ -16,10 +18,10 @@ export function speedForScore(mode, score) {
 export function gapForScore(mode, score, layout) {
   const n = Math.max(0, score), landscape = layout === 'LANDSCAPE';
   const max = landscape ? 128 : 150, min = landscape ? 95 : 105;
-  if (mode === 'HARD') return Math.max(min - 12, max - 10 - n * 1.2 - tierForScore(mode, n) * 1.7);
-  if (mode === 'EXTREME') return Math.max(min - 12, max - 5 - n * 1.05 - tierForScore(mode, n) * 1.7);
+  if (mode === 'HARD') return classicGap * Math.max(min - 12, max - 10 - n * 1.2 - tierForScore(mode, n) * 1.7);
+  if (mode === 'EXTREME') return classicGap * Math.max(min - 12, max - 5 - n * 1.05 - tierForScore(mode, n) * 1.7);
   const d = DIFFICULTY[mode] || DIFFICULTY.NORMAL;
-  return Math.max(min + d.gap, max + d.gap - n * 1.2);
+  return classicGap * Math.max(min + d.gap, max + d.gap - n * 1.2);
 }
 export function movingSpec(mode, score, roll) {
   const diff = DIFFICULTY[mode] || DIFFICULTY.NORMAL;

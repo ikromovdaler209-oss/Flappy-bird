@@ -12,7 +12,7 @@ function harness(lang='RU',reduced=false){
  const denied=()=>{throw Error('Training must not write saves or call network')};
  const env={console,Math,Set,Map,Number,URLSearchParams,devicePixelRatio:1,NodeFilter:{SHOW_TEXT:4},location:{search:'?lang='+lang,origin:'https://game.test'},matchMedia:q=>({matches:reduced&&q.includes('reduced-motion')}),performance:{now:()=>0},requestAnimationFrame(){},fetch:denied,localStorage:new Proxy({},{get:()=>denied}),document:{documentElement:{},getElementById:el,querySelectorAll:s=>s==='[aria-label]'?[]:buttons,createTreeWalker:()=>({nextNode:()=>null}),addEventListener(n,f){events[n]=f},body:{matches:()=>false}}};
  env.window=env;env.parent=env;env.addEventListener=(n,f)=>events[n]=f;
- const c=vm.createContext(env),run=s=>vm.runInContext(s,c);run(source);
+ const c=vm.createContext(env),run=s=>vm.runInContext(s,c);run(read('src/game/flight.js'));run(source);
  const key=code=>events.keydown({code,target:env.document.body,preventDefault(){}}),release=code=>events.keyup({code});
  const setup=()=>run('start();bird.x=1940;bird.y=700;syncRender()'),ticks=n=>run(`for(let i=0;i<${n};i++)step(STEP)`);
  return {run,env,events,buttons,key,release,setup,ticks,context};

@@ -25,9 +25,10 @@ export function assessReadyRoom(room, hostUid) {
 export function isFreshPlayerState(previous, next) {
   if(!next || !Number.isSafeInteger(next.tick) || next.tick<0)return false;
   if(next.status !== 'ALIVE' && !TERMINAL.has(next.status))return false;
-  for(const key of ['y','vy','score','elapsedMs']) {
+  for(const key of ['x','y','vy','score','elapsedMs']) {
     if(next[key] !== undefined && !finite(next[key]))return false;
   }
+  if(next.dir !== undefined && ![-1,1].includes(next.dir))return false;
   if(!previous)return true;
   if(!finite(previous.tick) || next.tick<previous.tick)return false;
   if(TERMINAL.has(previous.status) && next.status!==previous.status)return false;
@@ -57,7 +58,7 @@ export function acceptGhostPacket(track, packet, receiveMs) {
   }
   if (finite(receiveMs)) track.lastReceiveMs=receiveMs;
   if (previous && packet.tick === previous.tick) samples.pop();
-  samples.push({tick:packet.tick,y:packet.y,vy:packet.vy,status});
+  samples.push({tick:packet.tick,y:packet.y,vy:packet.vy,status,x:packet.x,dir:packet.dir});
   if(samples.length>24)samples.shift();
   track.lastStatus = status;
   track.received++;
@@ -115,6 +116,20 @@ export function ghostPosition(track, localTick, gravity, minY, maxY) {
   const display=prev===null?estimate:prev+(estimate-prev)*gain;
   track.renderY=clamp(display,minY,maxY);
   return track.renderY;
+}
+
+/** Follow the same delayed clock on both axes. Old snapshots use the room anchor. */
+export function ghostHorizontal(track, anchor, range) {
+  const samples = track?.samples;
+  if (!samples?.length) return {x:anchor,dir:1};
+  const latest = samples.at(-1);
+  const tick = TERMINAL.has(latest.status) ? latest.tick : track.renderTick ?? samples[0].tick;
+  const right = samples.findIndex(s => s.tick > tick);
+  const a = samples[right < 0 ? samples.length-1 : Math.max(0,right-1)];
+  const b = right < 0 ? a : samples[right];
+  const x1 = finite(a.x) ? a.x : anchor, x2 = finite(b.x) ? b.x : anchor;
+  const t = clamp((tick-a.tick) / Math.max(1,b.tick-a.tick),0,1);
+  return {x:clamp(x1+(x2-x1)*t,anchor-range,anchor+range),dir:a.dir===-1?-1:1};
 }
 
 export function newNetworkStats() {

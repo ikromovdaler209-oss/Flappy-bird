@@ -1,4 +1,15 @@
 export const TEXT={
+  "d0Touch": {"RU": "Лира: «Удерживай →, чтобы лететь вперёд. ↑ поднимает тебя, ↓ опускает».", "EN": "Lyra: “Hold → to fly ahead. ↑ climbs and ↓ dives.”", "ZH": "莉拉：“按住 → 前进，↑ 上升，↓ 下降。”", "ES": "Lira: «Mantén → para avanzar. ↑ sube y ↓ baja».", "PT": "Lira: “Segure → para avançar. ↑ sobe e ↓ desce”."},
+  "night": {"RU": "Город ночью", "EN": "City by night", "ZH": "夜幕之城", "ES": "Ciudad de noche", "PT": "Cidade à noite"},
+  "day": {"RU": "Город днём", "EN": "City by day", "ZH": "白昼之城", "ES": "Ciudad de día", "PT": "Cidade de dia"},
+  "down": {"RU": "Спуск", "EN": "Dive", "ZH": "下降", "ES": "Bajar", "PT": "Descer"},
+  "right": {"RU": "Вправо", "EN": "Right", "ZH": "右", "ES": "Derecha", "PT": "Direita"},
+  "left": {"RU": "Влево", "EN": "Left", "ZH": "左", "ES": "Izquierda", "PT": "Esquerda"},
+  "movement": {"RU": "A / D — направление · W / Пробел — подъём · S — спуск", "EN": "A / D — steer · W / Space — climb · S — dive", "ZH": "A / D — 转向 · W / 空格 — 上升 · S — 下降", "ES": "A / D — girar · W / Espacio — subir · S — bajar", "PT": "A / D — guiar · W / Espaço — subir · S — descer"},
+  "sceneWait": {"RU": "Ждём напарника…", "EN": "Waiting for your partner…", "ZH": "正在等待队友…", "ES": "Esperando a tu compañero…", "PT": "Aguardando seu parceiro…"},
+  "storm": {"RU": "Великий Шторм", "EN": "The Great Storm", "ZH": "大风暴", "ES": "La Gran Tormenta", "PT": "A Grande Tempestade"},
+  "sunset": {"RU": "Закат над городом", "EN": "Sunset over the city", "ZH": "城市落日", "ES": "Atardecer en la ciudad", "PT": "Pôr do sol na cidade"},
+  "prologue": {"RU": "Пролог", "EN": "Prologue", "ZH": "序章", "ES": "Prólogo", "PT": "Prólogo"},
   "title": {
     "RU": "Тихое небо",
     "EN": "Quiet Sky",
@@ -294,11 +305,11 @@ export const TEXT={
     "PT": "A silhueta de uma coruja na torre. Uma voz: “Começou. De novo.”"
   },
   "d0": {
-    "RU": "Лира: «Проснулся наконец, соня! Удерживай подъём, чтобы набрать высоту. Отпустишь — начнёшь падать».",
-    "EN": "Lyra: “Awake at last! Hold climb to gain height. Let go and you will fall.”",
-    "ZH": "莉拉：“终于醒了！按住上升获得高度，松开就会下降。”",
-    "ES": "Lira: «¡Por fin despierto! Mantén subir para ganar altura. Suelta y caerás».",
-    "PT": "Lira: “Finalmente acordou! Segure subir para ganhar altura. Solte e vai cair.”"
+    "RU": "Лира: «Проснулся наконец, соня! Удерживай D, чтобы лететь вперёд. W или Пробел поднимают тебя, S опускает».",
+    "EN": "Lyra: “Awake at last! Hold D to fly ahead. W or Space climbs and S dives.”",
+    "ZH": "莉拉：“终于醒了！按住 D 前进，W 或空格上升，S 下降。”",
+    "ES": "Lira: «¡Por fin despierto! Mantén D para avanzar. W o Espacio sube, S baja».",
+    "PT": "Lira: “Finalmente acordou! Segure D para avançar. W ou Espaço sobe, S desce.”"
   },
   "d1": {
     "RU": "Лира: «Вот! Одна труба позади. Теперь попробуй спуститься и сменить направление».",

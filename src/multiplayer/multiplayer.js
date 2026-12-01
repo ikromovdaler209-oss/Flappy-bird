@@ -4,7 +4,7 @@ import {getApps,getApp,initializeApp} from 'https://www.gstatic.com/firebasejs/1
 import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import {getFirestore,collection,doc,query,where,limit,getDocsFromServer,getDocFromServer} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 import {getDatabase,ref,get,onValue,set,update,remove,runTransaction,onDisconnect,serverTimestamp as rtStamp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
-import {assessReadyRoom,isFreshPlayerState,newGhostTrack,acceptGhostPacket,ghostPosition,newNetworkStats,noteWriteAck,publishInterval,networkQuality,rankRacePlayers} from './netcode.js';
+import {assessReadyRoom,isFreshPlayerState,newGhostTrack,ghostHorizontal,acceptGhostPacket,ghostPosition,newNetworkStats,noteWriteAck,publishInterval,networkQuality,rankRacePlayers} from './netcode.js';
 import {roundPath,roundFinished,spectatorTarget,nextRoundMeta} from './experience.js';
 import {speedForScore,gapForScore,movingSpec,tierForScore,distanceForTick,scoreForDistance} from './difficulty.js';
 import {submitRound,resultLine,onChange as onMpStats} from '../firebase/mp-stats.js';
@@ -33,7 +33,7 @@ const ownUid=()=>auth.currentUser&&!auth.currentUser.isAnonymous?auth.currentUse
 const roomPath=code=>'multiplayerRooms/'+code;
 const codeValid=c=>/^FBM-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(c)&&[...c.slice(4).replace('-','')].every(x=>alpha.includes(x));
 const randCode=()=>{const a=crypto.getRandomValues(new Uint8Array(8));const v=Array.from(a,x=>alpha[x%alpha.length]).join('');return 'FBM-'+v.slice(0,4)+'-'+v.slice(4)};
-const currentLayout=()=>innerWidth>=innerHeight?'LANDSCAPE':'PORTRAIT';
+const mobileFlight=matchMedia('(pointer: coarse)');
 function parseCode(input){const v=String(input||'').trim();try{const u=new URL(v,location.href);const q=u.searchParams.get('fbRoom');if(q)return q.toUpperCase()}catch{}return v.toUpperCase()}
 function dbUrl(v){try{const x=new URL(v);return x.protocol==='https:'&&/^(flying-bird-d6832)([.-][a-z0-9-]+)*\.(firebasedatabase\.app|firebaseio\.com)$/.test(x.hostname)&&x.pathname==='/'&&!x.search&&!x.hash&&!x.username&&!x.password?x.origin:null}catch{return null}}
 let db=null,roomCode=null,roomData=null,mySeat=null,unRoom=null,unKicked=null,unInvites=null,authSeq=0,busy=false,roomToken=0,knownNames=new Map(),invites={},inviteCache=new Set(),matchLaunchPending=false;
@@ -185,7 +185,7 @@ async function createRoom(){
   }
   if(!code)throw Error('Cannot allocate room code');
   stage='WRITE_ROOM';
-  const uid=ownUid(),data={hostUid:uid,meta:{capacity:Number($('fbMpCapacity').value),layout:$('fbMpLayout').value,map:$('fbMpMap').value,diff:$('fbMpDifficulty').value,version:0,createdAt:rtStamp()},seatOf:{[uid]:'0'},slots:{'0':{uid,skin:equippedRaceCosmetics().skin,ready:false,rev:0,joinedAt:rtStamp()}}};
+  const uid=ownUid(),data={hostUid:uid,meta:{capacity:Number($('fbMpCapacity').value),layout:'LANDSCAPE',map:$('fbMpMap').value,diff:$('fbMpDifficulty').value,version:0,createdAt:rtStamp()},seatOf:{[uid]:'0'},slots:{'0':{uid,skin:equippedRaceCosmetics().skin,ready:false,rev:0,joinedAt:rtStamp()}}};
   await set(ref(db,roomPath(code)),data);
   roomSaved=true;
   stage='REGISTER_ONDISCONNECT';
@@ -200,7 +200,7 @@ async function createRoom(){
   say(T('error')+': '+detail+(roomSaved?' · Room was written but disconnect cleanup failed. Check multiplayerRooms in RTDB.':'') ,true);
  }finally{setBusy(false)}
 }
-async function joinRoom(input){if(busy)return;if(roomCode){show('Lobby');return;}const code=parseCode(input);if(!codeValid(code)){say(T('notFound'),true);return}if(!ownUid()){say(T('noAuth'),true);return}if(!setDb()){say(T('needUrl'),true);return}if(lastCodes().includes(code)){say(T('banned'),true);return}setBusy(true);say(T('pending'));try{const s=await get(ref(db,roomPath(code)));if(!s.exists())throw Error(T('notFound'));const room=s.val();if(room.bans?.[ownUid()])throw Error(T('banned'));if(!validRoom(room))throw Error(T('notFound'));if(room.meta.layout!==currentLayout())throw Error(T('layoutMismatch'));
+async function joinRoom(input){if(busy)return;if(roomCode){show('Lobby');return;}const code=parseCode(input);if(!codeValid(code)){say(T('notFound'),true);return}if(!ownUid()){say(T('noAuth'),true);return}if(!setDb()){say(T('needUrl'),true);return}if(lastCodes().includes(code)){say(T('banned'),true);return}setBusy(true);say(T('pending'));try{const s=await get(ref(db,roomPath(code)));if(!s.exists())throw Error(T('notFound'));const room=s.val();if(room.bans?.[ownUid()])throw Error(T('banned'));if(!validRoom(room))throw Error(T('notFound'));if(mobileFlight.matches&&room.meta.layout==='PORTRAIT')throw Error(({RU:'Попроси создателя открыть горизонтальную комнату.',ZH:'请房主创建横屏房间。',ES:'Pide al anfitrión una sala horizontal.',PT:'Peça ao anfitrião uma sala horizontal.'})[lang()]||'Ask the host to create a landscape room.');
  const activeRound=await get(ref(db,raceRoot(code,room.meta.version)+'/meta'));if(activeRound.exists())throw Error(RT('noRestart'));
  const existing=Object.entries(room.slots||{}).find(([,v])=>v?.uid===ownUid());if(existing){attach(code,existing[0]);void dismissInvite(code);say('');return}
  const indexRef=ref(db,roomPath(code)+'/seatOf/'+ownUid());let seat=null;const claimed=room.seatOf?.[ownUid()];if(typeof claimed==='string'&&!room.slots?.[claimed]){seat=claimed} else {for(let i=0;i<room.meta.capacity;i++){if(!room.slots?.[String(i)]){seat=String(i);break}}}
@@ -316,7 +316,7 @@ window.flyingBirdInviteFriend=async uid=>{
  if(!ownUid()||!window.flyingBirdFriendOnline?.(uid))return false;
  if(roomCode){if(raceSnapshot){say(T('locked'),true);return false;}return invite(uid);}
  pendingFriendInvite=uid;document.getElementById('fbfPanel').hidden=true;
- open();show('Create');$('fbMpLayout').value=currentLayout();say(T('createInvite'));return null;
+ open();show('Create');say(T('createInvite'));return null;
 };
 function stopInviteRoomChecks(){
  for(const off of inviteRoomUnsubs.values())off();
@@ -445,7 +445,14 @@ function readRaceServerOffset(){
  });
 }
 const RACE_FPS=60, RACE_STEP=1000/RACE_FPS;
-const RACE_GRAVITY=.26, RACE_FLAP=-4.4, RACE_PIPE_WIDTH=52;
+const RACE_PIPE_WIDTH=52;
+const raceFlight=window.HighFlyFlight;
+const raceTouch=$('raceFlightTouch');
+const raceInput=raceFlight.controls(raceTouch);
+const clearRaceInput=()=>raceInput.clear();
+window.addEventListener('blur',clearRaceInput);
+window.addEventListener('highfly:orientation',clearRaceInput);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearRaceInput();});
 const RACE_WORDS={
  EN:{title:'LAST BIRD STANDING',loading:'Preparing the shared course…',countdown:'READY',go:'GO!',time:'SURVIVAL',alive:'ALIVE',dead:'ELIMINATED',dnf:'DISCONNECTED',survived:'WINNER',winner:'LAST BIRD STANDING!',tie:'SHARED PLACE',finished:'MATCH RESULTS',exit:'EXIT MATCH',exitConfirm:'Leave this match? You will be eliminated and cannot return.',instructions:'TAP / SPACE TO FLAP · Last survivor wins',stage:'SPEED',wait:'WAITING FOR THE START',startError:'Cannot start match',onlineError:'Lost connection: eliminated',noRestart:'This match has already begun; joining late is disabled.'},
  RU:{title:'ПОСЛЕДНЯЯ ПТИЦА',loading:'Подготовка общей трассы…',countdown:'ПРИГОТОВЬСЯ',go:'ВПЕРЁД!',time:'ВРЕМЯ',alive:'В ИГРЕ',dead:'ВЫБЫЛ',dnf:'ОТКЛЮЧИЛСЯ',survived:'ПОБЕДИТЕЛЬ',winner:'ПОСЛЕДНЯЯ ВЫЖИВШАЯ ПТИЦА!',tie:'ОБЩЕЕ МЕСТО',finished:'РЕЗУЛЬТАТЫ МАТЧА',exit:'ВЫЙТИ ИЗ МАТЧА',exitConfirm:'Покинуть матч? Ты выбываешь и не сможешь вернуться.',instructions:'НАЖМИ / ПРОБЕЛ — ВЗМАХ · ПОБЕЖДАЕТ ПОСЛЕДНИЙ',stage:'СКОРОСТЬ',wait:'ОЖИДАНИЕ СТАРТА',startError:'Не удалось запустить матч',onlineError:'Соединение потеряно: поражение',noRestart:'Матч уже начался, позднее подключение запрещено.'},
@@ -551,7 +558,7 @@ function rememberGhostSamples(data){
 function ghostY(uid,p){
  const track=race?.ghostTracks.get(uid);
  if(!track)return Number(p.y)||0;
- const pos=ghostPosition(track,Math.max(0,(serverClock()-race.meta.startAt)/RACE_STEP),RACE_GRAVITY,0,race.world.ground-18);
+ const pos=ghostPosition(track,Math.max(0,(serverClock()-race.meta.startAt)/RACE_STEP),280/3600,0,race.world.ground-16);
  return pos===null?(Number(p.y)||0):pos;
 }
 
@@ -606,29 +613,38 @@ function watchRaceCosmetics(code,session){
   }
  });
 }
-function raceBird(x,y,skin,alpha=1,flap=false,rotation=0){const sk=window.flyingBirdFriendSkinPalette?.[skin]||window.flyingBirdFriendSkinPalette?.[0]||{body:'#ffd23f',hi:'#ffe98a',wing:'#ffa31e',belly:'#fff9df'};const g=raceCtx;g.save();g.globalAlpha=alpha;g.translate(Math.round(x+12),Math.round(y+9));g.rotate(Math.max(-.65,Math.min(1.2,rotation)));g.fillStyle='#2b1b00';g.fillRect(-11,-7,22,15);g.fillStyle=sk.body;g.fillRect(-10,-6,20,13);g.fillStyle=sk.belly;g.fillRect(-4,2,12,4);g.fillStyle=sk.wing;g.fillRect(-10,flap?-6:-1,10,7);g.fillStyle=sk.hi;g.fillRect(-9,flap?-5:0,7,2);g.fillStyle='#fff';g.fillRect(4,-5,6,6);g.fillStyle='#151128';g.fillRect(7,-3,3,3);g.fillStyle='#ff8a22';g.fillRect(10,0,7,4);g.restore()}
+function raceBird(x,y,skin,alpha=1,flap=false,rotation=0,dir=1){const sk=window.flyingBirdFriendSkinPalette?.[skin]||window.flyingBirdFriendSkinPalette?.[0]||{body:'#ffd23f',hi:'#ffe98a',wing:'#ffa31e',belly:'#fff9df'};const g=raceCtx;g.save();g.globalAlpha=alpha;g.translate(Math.round(x+12),Math.round(y+9));g.rotate(dir*Math.max(-.65,Math.min(1.2,rotation)));g.scale(dir,1);g.fillStyle='#2b1b00';g.fillRect(-11,-7,22,15);g.fillStyle=sk.body;g.fillRect(-10,-6,20,13);g.fillStyle=sk.belly;g.fillRect(-4,2,12,4);g.fillStyle=sk.wing;g.fillRect(-10,flap?-6:-1,10,7);g.fillStyle=sk.hi;g.fillRect(-9,flap?-5:0,7,2);g.fillStyle='#fff';g.fillRect(4,-5,6,6);g.fillStyle='#151128';g.fillRect(7,-3,3,3);g.fillStyle='#ff8a22';g.fillRect(10,0,7,4);g.restore()}
 function raceDraw(){
  if(!race)return;
  const r=race,w=r.world.w,h=r.world.h,g=raceCtx;
  const now=serverClock(),remaining=(r.meta.startAt-now)/1000,elapsed=Math.max(0,now-r.meta.startAt),tick=Math.max(0,r.simTick);
+ raceTouch.hidden=!r.me.alive||r.finished||remaining>0;
  g.setTransform(raceCanvas.width/w,0,0,raceCanvas.height/h,0,0);
  g.clearRect(0,0,w,h);
- const birds=[];
+ const birds=[],wingNow=performance.now();
  for(const [uid,p] of Object.entries(raceSnapshot?.players||{})){
   if(uid===ownUid()||(!r.me.alive&&p.status!=='ALIVE'))continue;
   const card=r.cards.get(uid)||{},y=ghostY(uid,p);
   const equipped=r.cosmetics?.[uid];
-  birds.push({x:r.world.bx,y:Math.min(r.world.ground-18,Math.max(0,y)),skin:equipped?.skin??(Number(card?.avatar?.skin)||0),alpha:uid===r.spectatorUid?1:p.status==='ALIVE'?.48:.16,rotation:(Number(p.vy)||0)*.09,trail:equipped?.trail||'NONE',id:uid,active:p.status==='ALIVE'});
+  const pose=ghostHorizontal(r.ghostTracks.get(uid),r.world.bx,raceFlight.lateralRange);
+  const vy=Number(p.vy)||0;
+   const track=r.ghostTracks.get(uid);
+  const wingDt=track?.wingAt===undefined?0:Math.min(.06,(wingNow-track.wingAt)/1000);
+  const power=track?Math.max(0,Math.min(1,(track.wingPower||0)+wingDt*(vy<-.6?8:-5))):0;
+  const wingPhase=((track?.wingPhase||0)+Math.PI*2*(3+6*power)*wingDt)%(Math.PI*2);
+  if(track)Object.assign(track,{wingAt:wingNow,wingPower:power,wingPhase});
+  const wing=Math.sin(wingPhase)*(1.2+1.8*power);
+  birds.push({...pose,wing,y:Math.min(r.world.ground-16,Math.max(0,y)),skin:equipped?.skin??(Number(card?.avatar?.skin)||0),alpha:uid===r.spectatorUid?1:p.status==='ALIVE'?.48:.16,rotation:vy*.09,trail:equipped?.trail||'NONE',id:uid,active:p.status==='ALIVE'});
  }
- if(r.me.alive)birds.push({x:r.world.bx,y:r.me.y,skin:r.myCosmetics.skin,alpha:r.me.alive?1:.55,rotation:r.me.vy*.09,trail:r.myCosmetics.trail,id:ownUid(),active:r.me.alive});
+ if(r.me.alive)birds.push({x:r.me.x,dir:r.me.dir,wing:Math.sin(r.me.wingPhase)*(1.2+1.8*r.me.wingPower),y:r.me.y,skin:r.myCosmetics.skin,alpha:r.me.alive?1:.55,rotation:r.me.vy*.0015,trail:r.myCosmetics.trail,id:ownUid(),active:r.me.alive});
  const scene={map:r.meta.map,matchId:r.path,localPlayerId:ownUid(),world:r.world,tick,distance:distanceAt(tick,courseSpeed(r.meta.diff),r.world,r.meta.diff),pipes:pipesNear(tick,r).map(p=>({x:p.x,top:p.top,gap:p.gap,amp:p.amp})),birds};
  const myself=r.me;
  const art=window.flyingBirdMultiplayerArt?.(scene,g);
  if(!art){
   const pal=racePalette(r.meta.map);const sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,pal[0]);sky.addColorStop(1,pal[1]);g.fillStyle=sky;g.fillRect(0,0,w,h);
-  for(const p of scene.pipes){g.fillStyle=p.amp?'#ff7eb6':pal[2];g.fillRect(p.x,0,RACE_PIPE_WIDTH,p.top-16);g.fillRect(p.x,p.top+p.gap+16,RACE_PIPE_WIDTH,r.world.ground-p.top-p.gap-16)}
+  for(const p of scene.pipes){g.fillStyle=p.amp?'#ff7eb6':pal[2];g.fillRect(p.x,0,RACE_PIPE_WIDTH,p.top);g.fillRect(p.x,p.top+p.gap,RACE_PIPE_WIDTH,r.world.ground-p.top-p.gap)}
   g.fillStyle='#162c3c';g.fillRect(0,r.world.ground,w,h-r.world.ground);
-  for(const b of birds)raceBird(b.x,b.y,b.skin,b.alpha,tick%10<4,b.rotation);
+  for(const b of birds)raceBird(b.x,b.y,b.skin,b.alpha,b.wing<0,b.rotation,b.dir);
  }
  g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.strokeStyle='#19102e';g.lineWidth=4;g.font='bold '+(r.meta.layout==='PORTRAIT'?18:23)+'px Courier New';g.fillStyle='#fffbe8';const msg=!raceClockReady?RT('loading'):remaining>0?(remaining>3.3?RT('countdown'):String(Math.max(1,Math.ceil(remaining)))):r.finished?'':(!myself.alive?'':'');if(msg){g.strokeText(msg,w*(r.meta.layout==='PORTRAIT'?.36:.5),h*.26);g.fillText(msg,w*(r.meta.layout==='PORTRAIT'?.36:.5),h*.26)}
  const traveled=distanceForTick(tick,r.meta.diff,r.world);const passed=scoreForDistance(traveled,r.world);g.font='bold 12px Courier New';g.textAlign='left';g.fillText(RT('time')+' '+formatTime(elapsed),10,r.meta.layout==='LANDSCAPE'?74:80);const speedText=RT('stage')+' ×'+(speedForScore(r.meta.diff,passed)/speedForScore(r.meta.diff,0)).toFixed(2);if(raceSpeedBadge.textContent!==speedText)raceSpeedBadge.textContent=speedText;
@@ -749,7 +765,7 @@ function raceUpdateFromServer(snap){raceSnapshot=snap;if(!race)return;rememberGh
  // for every position packet from every player. Terminal results refresh immediately.
  if(roundFinished(snap)&&!race.finished)raceShowEnd();
 }
-function racesStopOwnLoop(){if(race)race.flapQueued=false}
+function racesStopOwnLoop(){clearRaceInput();}
 function raceShowEnd(){if(!race||race.finished)return;race.finished=true;raceResults()}
 // Never cancel the disconnect guard before Firebase confirms a terminal state.
 // A stuck ALIVE acknowledgment must not trap the interface in the match screen.
@@ -785,13 +801,18 @@ function raceFinish(status){
  })();
  return r.finalWritePromise;
 }
-function raceFlap(){if(!race||race.finished||!race.me.alive||serverClock()<race.meta.startAt)return;race.flapQueued=true}
-function raceStep(tick){if(!race||!race.me.alive)return;const r=race,m=r.me,w=r.world;m.tick=tick;
- if(r.flapQueued){m.vy=RACE_FLAP;r.flapQueued=false}m.vy=Math.min(m.vy+RACE_GRAVITY,7.5);m.y+=m.vy;if(m.y<0){m.y=0;m.vy=0}
- for(const p of pipesNear(tick,r)){const x=p.x;if(x+RACE_PIPE_WIDTH+4<w.bx||x-4>w.bx+24)continue;if(m.y+2<p.top||m.y+16>p.top+p.gap){void raceFinish('DEAD');return}}
- if(m.y+18>=w.ground){m.y=w.ground-18;void raceFinish('DEAD');return}
+function raceStep(tick){
+ const r=race;if(!r?.me.alive)return;
+ const m=r.me,w=r.world;m.tick=tick;
+ if(raceFlight.arcade(m,raceInput.mask,w.bx,w.ground,16)){void raceFinish('DEAD');return;}
+ for(const p of pipesNear(tick,r)){
+  const x=p.x;
+  if(x+RACE_PIPE_WIDTH+4<=m.x+2||x-4>=m.x+18)continue;
+  if(m.y+2<p.top||m.y+14>p.top+p.gap){void raceFinish('DEAD');return;}
+ }
+ // Score/speed follow the shared course clock for every participant.
  m.score=scoreForDistance(distanceForTick(tick,r.meta.diff,w),w);
- m.elapsedMs=Math.round(tick*RACE_STEP);m.tick=tick;
+ m.elapsedMs=Math.round(tick*RACE_STEP);
 }
 async function racePublish(final=false,r=race){
  if(!r||!db)return;
@@ -803,7 +824,7 @@ async function racePublish(final=false,r=race){
  const state=r.me,uid=ownUid(),code=r.code;
  r.net.sendLagMs=Math.max(0,serverClock()-r.meta.startAt-state.tick*RACE_STEP);
  const data={status:state.status,tick:Math.max(0,Math.floor(state.tick)),y:Math.round(state.y*10)/10,
-  vy:Math.round(state.vy*100)/100,score:Math.max(0,Math.floor(state.score)),
+  vy:Math.round(state.vy/60*100)/100,x:Math.round(state.x*10)/10,dir:state.dir,score:Math.max(0,Math.floor(state.score)),
   elapsedMs:Math.max(0,Math.round(state.elapsedMs)),lastSeen:rtStamp()};
  const send=async()=>{
   const started=performance.now();
@@ -876,21 +897,21 @@ async function raceExit(){const r=race;if(r?.me.alive)void raceFinish('DNF');
  if((document.fullscreenElement||document.webkitFullscreenElement)===raceUI){try{await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch{}}
  try{screen.orientation?.unlock?.()}catch{}
  raceCleanup();modal.hidden=true;await leaveRoom({silent:true});}
-function raceCleanup(){raceCosmeticsUnsub?.();raceCosmeticsUnsub=null;networkBadge.textContent='';window.flyingBirdMpRaceActive=false;raceFeedToken++;racePendingStart=null;raceFeedLoading=false;for(const off of raceFeedSubs)off();raceFeedSubs=[];raceConnectionUnsub?.();raceConnectionUnsub=null;cancelAnimationFrame(raceRaf);raceRaf=0;race=null;raceSnapshot=null;raceOnDisconnect=null;raceCanvas.width=320;raceCanvas.height=480;raceUI.hidden=true;$('fbMpSpectator').hidden=true;}
+function raceCleanup(){clearRaceInput();raceTouch.hidden=true;raceCosmeticsUnsub?.();raceCosmeticsUnsub=null;networkBadge.textContent='';window.flyingBirdMpRaceActive=false;raceFeedToken++;racePendingStart=null;raceFeedLoading=false;for(const off of raceFeedSubs)off();raceFeedSubs=[];raceConnectionUnsub?.();raceConnectionUnsub=null;cancelAnimationFrame(raceRaf);raceRaf=0;race=null;raceSnapshot=null;raceOnDisconnect=null;raceCanvas.width=320;raceCanvas.height=480;raceUI.hidden=true;$('fbMpSpectator').hidden=true;}
 async function beginRace(payload,code){
  if(!payload||race||raceStarting||!payload.roster?.[ownUid()]||!payload.meta||roomCode!==code)return;
  raceStarting=true;
  const meta={...payload.meta,roster:payload.roster},w=raceWorld(meta.layout);
  // Do not reject a participant after rotating a phone; the room chooses course layout.
- const local={y:w.ground*.42,vy:0,tick:0,score:0,elapsedMs:0,alive:true,status:'ALIVE'};
+ const local={x:w.bx,y:w.ground*.42,vx:0,vy:0,dir:1,wingPower:0,wingPhase:0,tick:0,score:0,elapsedMs:0,alive:true,status:'ALIVE'};
  try{
-  race={code,path:raceRoot(code,meta.version),meta,world:w,course:[],ghostTracks:new Map(),cards:new Map(),me:local,simTick:0,flapQueued:false,finished:false,startFlash:22,lastScoreboardAt:0,net:newNetworkStats(),publishBusy:false,publishChain:Promise.resolve(),lastPublishAt:0,finalWritePromise:null,finalConfirmed:false,disconnectGuard:null,guardReady:false,
+  race={code,path:raceRoot(code,meta.version),meta,world:w,course:[],ghostTracks:new Map(),cards:new Map(),me:local,simTick:0,finished:false,startFlash:22,lastScoreboardAt:0,net:newNetworkStats(),publishBusy:false,publishChain:Promise.resolve(),lastPublishAt:0,finalWritePromise:null,finalConfirmed:false,disconnectGuard:null,guardReady:false,
    myCosmetics:{...equippedRaceCosmetics(),skin:roomData?.slots?.[mySeat]?.skin??equippedRaceCosmetics().skin},cosmetics:Object.create(null)};
   const session=race;
   race.cosmetics[ownUid()]=race.myCosmetics;
   raceSnapshot=payload;
   raceUI.hidden=false;modal.hidden=true;window.flyingBirdMpRaceActive=true;
-  raceUpdateFsLabel();$('fbMpRaceFinal').hidden=true;$('fbMpRaceTitle').textContent=RT('title');$('fbMpRaceSub').textContent=RT('instructions').replace(/SPACE|ПРОБЕЛ|ESPACIO|ESPAÇO|空格/g,window.flyingBirdKeyLabel?.('flap')||'SPACE');$('fbMpRaceExit').textContent=RT('exit');
+  raceUpdateFsLabel();$('fbMpRaceFinal').hidden=true;$('fbMpRaceTitle').textContent=RT('title');$('fbMpRaceSub').textContent=window.flyingBirdFlightHint(mobileFlight.matches);raceInput.label(lang());$('fbMpRaceExit').textContent=RT('exit');
   raceSetStatus(RT('loading'));raceFit();
   for(const uid of Object.keys(payload.roster)){void getCard(uid).then(card=>{if(race===session)race.cards.set(uid,card)}).catch(()=>{})}
   rememberGhostSamples(payload);
@@ -996,7 +1017,7 @@ async function startSurvivalMatch(){
   // Start the full countdown only after all readiness rechecks finished.
   const now=Date.now()+offset;
   const roster={},live={},seats={},world=raceWorld(current.meta.layout);
-  for(const [seat,p] of players){seats[seat]=p.uid;roster[p.uid]=true;live[p.uid]={status:'ALIVE',tick:0,y:Math.round(world.ground*.42),vy:0,score:0,elapsedMs:0,lastSeen:rtStamp()}}
+  for(const [seat,p] of players){seats[seat]=p.uid;roster[p.uid]=true;live[p.uid]={status:'ALIVE',tick:0,y:Math.round(world.ground*.42),vy:0,x:world.bx,dir:1,score:0,elapsedMs:0,lastSeen:rtStamp()}}
   const seed=new Uint32Array(1);crypto.getRandomValues(seed);
   const meta={hostUid:ownUid(),seed:seed[0]%2147483647,startAt:now+10500,createdAt:rtStamp(),map:current.meta.map,diff:current.meta.diff,layout:current.meta.layout,version:current.meta.version};
   stage='WRITE_MATCH';
@@ -1009,15 +1030,22 @@ async function startSurvivalMatch(){
 }
 
 let raceResizeScheduled=false;function queueRaceFit(){if(raceResizeScheduled)return;raceResizeScheduled=true;requestAnimationFrame(()=>{raceResizeScheduled=false;raceFit()})}window.addEventListener('resize',queueRaceFit);window.addEventListener('orientationchange',queueRaceFit);window.visualViewport?.addEventListener('resize',queueRaceFit);
-raceCanvas.addEventListener('pointerdown',e=>{if(!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;e.preventDefault();raceFlap()});
+raceCanvas.addEventListener('pointerdown',e=>{
+ if(e.pointerType!=='mouse'||e.button!==0||!race?.me.alive||race.finished)return;
+ e.preventDefault();raceCanvas.setPointerCapture(e.pointerId);raceInput.keyDown('pointer',raceFlight.RISE);
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])
+ raceCanvas.addEventListener(event,()=>raceInput.keyUp('pointer'));
+window.addEventListener('keyup',e=>raceInput.keyUp(e.code),true);
 window.addEventListener('keydown',e=>{
- if(!race||raceUI.hidden||e.target.closest?.('button,input,select,textarea,[contenteditable="true"]'))return;
+ if(!race||raceUI.hidden||window.highFlyOrientationBlocked?.()||e.target.closest?.('button,input,select,textarea,[contenteditable="true"]'))return;
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  const action=window.flyingBirdInputAction?.(e.code);
- if(!action)return;
+ const bit=window.flyingBirdFlightKey?.(e.code,action);
+ if(!action&&!bit)return;
  e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
- if(action==='flap')raceFlap();
- else if(action==='pause')raceExitPrompt(); // A network match cannot be paused locally.
+ if(bit)raceInput.keyDown(e.code,bit);
+ else if(action==='pause')raceExitPrompt(); // Network match keeps running.
  else window.flyingBirdUtilityAction?.(action);
 },true);
 async function raceToggleFullscreen(){
@@ -1026,8 +1054,8 @@ async function raceToggleFullscreen(){
    const exit=document.exitFullscreen||document.webkitExitFullscreen;
    if(exit)await exit.call(document);return;
   }
-  if(raceUI.requestFullscreen){await raceUI.requestFullscreen({navigationUI:'hide'});}
-  else if(raceUI.webkitRequestFullscreen){raceUI.webkitRequestFullscreen();}
+  if(document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen({navigationUI:'hide'});}
+  else if(document.documentElement.webkitRequestFullscreen){document.documentElement.webkitRequestFullscreen();}
   else{raceSetStatus(lang()==='RU'?'Игра уже занимает весь экран браузера. На iPhone Safari системный fullscreen может быть недоступен.':'The game fills the browser viewport. System fullscreen may not be supported here.');return;}
   // Orientation locking is optional. Safari may reject it; keep running regardless.
   if(race?.meta.layout==='LANDSCAPE'&&screen.orientation?.lock){try{await screen.orientation.lock('landscape')}catch{}}
@@ -1058,7 +1086,7 @@ modal.addEventListener('click',e=>{if(e.target===modal)close()});
 modal.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close()}});
 // Avoid passing gameplay keyboard shortcuts through the open multiplayer dialog.
 document.addEventListener('keydown',e=>{if(!modal.hidden){e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();close()}}},true);
-$('fbMpGoCreate').onclick=()=>{if(!ownUid()){say(T('noAuth'),true);return}show('Create');$('fbMpLayout').value=currentLayout();say('')};
+$('fbMpGoCreate').onclick=()=>{if(!ownUid()){say(T('noAuth'),true);return}show('Create');say('')};
 $('fbMpGoJoin').onclick=()=>{$('fbMpCode').focus()};
 $('fbMpCreateBack').onclick=()=>{pendingFriendInvite=null;show('Home')};
 $('fbMpCreateRoom').onclick=()=>void createRoom();

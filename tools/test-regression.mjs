@@ -8,7 +8,7 @@ import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import vm from 'node:vm';
-import {rankRacePlayers, newNetworkStats, noteWriteAck} from '../src/multiplayer/netcode.js';
+import {ghostHorizontal, newGhostTrack, acceptGhostPacket, rankRacePlayers, newNetworkStats, noteWriteAck} from '../src/multiplayer/netcode.js';
 import {speedForScore,gapForScore,movingSpec,tierForScore,distanceForTick,scoreForDistance} from '../src/multiplayer/difficulty.js';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const src=await readFile(path.join(root,'src/multiplayer/multiplayer.js'),'utf8');
@@ -41,6 +41,31 @@ for(const layout of ['PORTRAIT','LANDSCAPE'])for(const diff of ['EASY','NORMAL',
   approx(traveled,distanceForTick(t,diff,world));
  }
 }
+// Play through the narrowed landscape courses using the same continuous flight.
+const flight=globalThis.HighFlyFlight;
+for(const mode of ['EASY','NORMAL','HARD','EXTREME']){
+ const world=physics.raceWorld('LANDSCAPE'),meta={layout:world.layout,diff:mode,seed:531118};
+ const course={world,meta,course:[]};
+ const bird={x:world.bx,y:world.ground*.42,vx:0,vy:0,dir:1,wingPower:0,wingPhase:0};
+ for(let tick=1;tick<=4000;tick++){
+   const pipes=physics.pipesNear(tick,course);
+   const target=pipes.find(pipe=>pipe.x+56>bird.x+2);
+   const desired=flight.clamp(((target?target.top+target.gap/2:world.ground/2)-bird.y-8)*8,-210,210);
+   const vertical=bird.vy>desired+5?4:bird.vy<desired-5?8:0;
+   const horizontal=tick%240<30?1:tick%240<60?2:0;
+   assert(!flight.arcade(bird,vertical|horizontal,world.bx,world.ground,16));
+   for(const pipe of pipes)if(pipe.x+56>bird.x+2&&pipe.x-4<bird.x+18)
+     assert(bird.y+2>=pipe.top&&bird.y+14<=pipe.top+pipe.gap,`Reachable course ${mode} at tick ${tick}`);
+ }
+}
+const track=newGhostTrack();
+acceptGhostPacket(track,{tick:10,y:140,vy:0,x:90,dir:-1,status:'ALIVE'},100);
+acceptGhostPacket(track,{tick:20,y:140,vy:0,x:140,dir:1,status:'ALIVE'},200);
+track.renderTick=15;assert.deepEqual(ghostHorizontal(track,120,48),{x:115,dir:-1});
+track.renderTick=20;assert.deepEqual(ghostHorizontal(track,120,48),{x:140,dir:1});
+assert.deepEqual(ghostHorizontal(newGhostTrack(),120,48),{x:120,dir:1});
+console.log('PASS continuous controls through four narrowed courses, buffered horizontal ghost poses and legacy snapshots');
+
 console.log('PASS shared-course determinism: layouts/difficulties, early vs late vs batched requests; Solo-equivalent acceleration cap');
 
 function scored(uid,tick,status='DEAD'){return {uid,tick,status,elapsedMs:Math.round(tick*1000/60)}}
@@ -55,11 +80,11 @@ assert.deepEqual(survivor.map(p=>[p.uid,p.rank]),[['b',1],['a',2]]);
 assert.equal(rankRacePlayers([scored('a',1,'DNF'),scored('b',2,'DNF')])[0].status,'DNF');
 console.log('PASS exact-tick ties, deterministic ranks, SURVIVED priority, DNF demotion');
 
-const networkSource=cut('// Never cancel the disconnect guard','function raceFlap(')+cut('async function racePublish(','function raceFrame(');
+const networkSource=cut('// Never cancel the disconnect guard','function raceStep(')+cut('async function racePublish(','function raceFrame(');
 function createNetwork({send,guardReady=true}={}){
  const writes=[],events=[];
  let cancels=0;
- const r={meta:{startAt:0},code:'FBM-TEST',path:'multiplayerRounds/FBM-TEST/r0',simTick:60,me:{alive:true,status:'ALIVE',tick:60,y:150,vy:1,score:0,elapsedMs:1000},
+ const r={meta:{startAt:0},code:'FBM-TEST',path:'multiplayerRounds/FBM-TEST/r0',simTick:60,me:{alive:true,status:'ALIVE',tick:60,x:120,dir:1,y:150,vy:60,score:0,elapsedMs:1000},
   publishBusy:false,publishChain:Promise.resolve(),net:newNetworkStats(),disconnectGuard:{cancel:async()=>{events.push('guard-cancel');cancels++}},guardReady,finalWritePromise:null,finalConfirmed:false};
  const ctx={race:r,serverClock:()=>1000,RACE_STEP:1000/60,db:{},raceRoot:x=>`matches/${x}`,ref:(_db,p)=>p,ownUid:()=> 'uid',rtStamp:()=>999,
   update:async(_path,data)=>{writes.push({...data});events.push('write-'+data.status);await send?.(data)},

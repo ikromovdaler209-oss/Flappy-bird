@@ -48,14 +48,23 @@ export class StoryRoom {
    const current=this.room.slots?.[this.room.authority];if(current?.connected&&this.now()-current.seenAt<4500)return;
    this.claiming=true;try{await this.d.runTransaction(this.d.ref(this.db,this.path+'/authority'),old=>old===this.room.authority?String(this.slot):undefined);}catch(e){if(e.code!=='PERMISSION_DENIED')this.error(e);}finally{this.claiming=false;}
  }
- async start(state){if(!this.isAuthority()||!this.room.slots?.[1]?.connected)throw Error('waiting');await this.d.set(this.d.ref(this.db,this.path+'/phase'),'running');await this.publish(state);}
+ async start(state){
+   if(!this.isAuthority()||!this.room.slots?.[1]?.connected||this.room.phase!=='lobby')throw Error('waiting');
+   // Leave the lobby retryable if the initial snapshot cannot be saved.
+   if(!await this.publish(state,'running'))throw Error('state');
+ }
  inputs(){return [0,1].map(i=>{const p=this.room?.slots?.[i];return p?.connected&&this.now()-p.seenAt<4500?p.keys:0;});}
  reconcile(state){for(let i=0;i<2;i++){const p=this.room?.slots?.[i];const live=!!p?.connected&&this.now()-p.seenAt<4500;presence(state,i,live,live?this.now():Math.min(this.now(),(p?.seenAt||this.now())+(p?.connected?4500:0)));if(!live&&state.players[i]?.offlineUntil&&this.now()>state.players[i].offlineUntil){state.players[i].eligible=false;state.players[i].alive=false;}}}
  snapshot(){try{const data=this.room?.state;if(!data||data.payload.length>48000)return null;const s=JSON.parse(data.payload);return validate(s)?s:null;}catch{return null;}}
- async publish(state){
+ async publish(state,phase=null){
    if(this.closed||!this.isAuthority()||this.sending)return false;
    this.sending=true;const seq=Math.max(state.tick,this.lastSeq+1,(this.room?.state?.seq||0)+1);this.lastSeq=seq;
-   try{await this.d.set(this.d.ref(this.db,this.path+'/state'),{seq,at:this.d.serverTimestamp(),payload:JSON.stringify(copy(state))});return true;}catch(e){this.error(e);return false;}finally{this.sending=false;}
+   try{
+     const snapshot={seq,at:this.d.serverTimestamp(),payload:JSON.stringify(copy(state))};
+     if(phase)await this.d.update(this.ref,{phase,state:snapshot});
+     else await this.d.set(this.d.ref(this.db,this.path+'/state'),snapshot);
+     return true;
+   }catch(e){this.error(e);return false;}finally{this.sending=false;}
  }
  async terminal(state){const ok=await this.publish(state);if(ok)await this.d.set(this.d.ref(this.db,this.path+'/phase'),state.phase);return ok;}
  async close(){if(this.closed)return;this.closed=true;clearInterval(this.timer);this.stops.forEach(stop=>stop());try{if(this.own){await this.d.update(this.own,{connected:false,keys:0,seenAt:this.d.serverTimestamp()});await this.disconnect?.cancel();}}catch{} }

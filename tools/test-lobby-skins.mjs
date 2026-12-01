@@ -41,7 +41,7 @@ for(const layout of ['PORTRAIT','LANDSCAPE'])for(const diff of ['EASY','NORMAL',
   soloModes.cfg.diff=diff;soloModes.score=score;
   const expectedGap=diff==='HARD'?soloModes.hardGap():diff==='EXTREME'?soloModes.extremeGap():Math.max(soloModes.GMIN+soloModes.soloDiff[diff].gap,soloModes.GMAX+soloModes.soloDiff[diff].gap-score*1.2);
   assert.ok(Math.abs(speedForScore(diff,score)-soloModes.soloSpeed())<1e-9,`speed ${diff}/${layout}/${score}`);
-  assert.ok(Math.abs(gapForScore(diff,score,layout)-expectedGap)<1e-9,`gap ${diff}/${layout}/${score}`);
+  assert.ok(Math.abs(gapForScore(diff,score,layout)-expectedGap*.75)<1e-9,`gap ${diff}/${layout}/${score}`);
  }
  for(const t of [0,100,500,1500,5000,50000]){
   const distance=distanceForTick(t,diff,world);

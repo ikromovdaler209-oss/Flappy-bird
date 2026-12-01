@@ -1,0 +1,38 @@
+.flight-touch {display:none}
+@media (pointer:coarse) and (orientation:landscape) {
+  .flight-touch:not([hidden]) {
+    display:flex;justify-content:space-between;gap:12px;
+    position:fixed;inset:auto max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+    z-index:5;pointer-events:none;
+  }
+  .flight-touch div {display:flex;gap:8px}
+  .flight-touch button {
+    pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;
+    min-width:46px;min-height:44px;padding:2px 10px;
+    font:700 22px/1 system-ui;color:#fff2d9;background:#11192caa;
+    border:1px solid #e4cd959c;border-radius:10px;
+  }
+  .flight-touch button.held {color:#172038;background:#ffd992;border-color:#ffd992}
+}
+#flightBoot {
+  box-sizing:border-box;position:fixed;inset:0;margin:0;border:0;max-height:none;max-width:none;
+  width:100%;height:100%;padding:24px;background:#101a2c;color:#e9f4f5;text-align:center;
+  font:400 15px/1.5 system-ui,sans-serif;
+}
+#flightBoot[open] {display:grid;place-items:center}
+#flightBoot::backdrop {background:#101a2c}
+#flightBoot strong {font-size:15px;font-weight:800;letter-spacing:.2em;color:#ffd787}
+#flightBoot h1 {margin:10px 0 4px;font-size:clamp(22px,5vw,32px);line-height:1.15}
+#flightBoot p {margin:8px 0;color:#b7cce0}
+#flightBoot p:empty {display:none}
+.flight-boot-meter {width:min(220px,66vw);height:3px;margin:22px auto 0;background:#32445a;border-radius:4px;overflow:hidden}
+.flight-boot-meter::before {content:"";display:block;height:100%;background:#ffd787;transform-origin:left;animation:flight-boot .8s ease-out both}
+.flight-boot-phone {display:none;box-sizing:border-box;width:31px;height:50px;border:2px solid #ffd787;border-radius:7px;margin:0 auto 28px;position:relative}
+.flight-boot-phone::after {content:"";position:absolute;bottom:4px;left:8px;right:8px;height:2px;background:#ffd787;border-radius:2px}
+#flightBoot[data-rotate=true] .flight-boot-phone {display:block;animation:flight-rotate 2.6s ease-in-out infinite}
+@keyframes flight-boot {from {transform:scaleX(.06)} to {transform:scaleX(1)}}
+@keyframes flight-rotate {0%,14%,100%{transform:rotate(0)} 42%,72%{transform:rotate(90deg)}}
+@media (prefers-reduced-motion:reduce) {
+  #flightBoot[data-rotate=true] .flight-boot-phone {animation:none;transform:rotate(90deg)}
+  .flight-boot-meter::before {animation:none}
+}
