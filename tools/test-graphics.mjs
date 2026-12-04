@@ -163,3 +163,39 @@ const key=(code,extra={})=>handler({code,target:{closest:()=>false},preventDefau
 key('KeyB');key('Space');key('KeyB',{repeat:true});key('KeyB',{metaKey:true});
 assert.equal(flaps,2);key('Escape');assert.equal(exits,1);key('KeyW');assert.equal(utilities,1);
 console.log('PASS actual MP renderer filters only remote trails; MP keyboard honors remapping, repeat and browser shortcuts');
+
+// Render the campaign through the real classic pipe code. The City texture and
+// accessibility palette are shared, and the complete cap fits the hitbox.
+const readSection=(from,to)=>source.slice(source.indexOf(from),source.indexOf(to));
+const cityPalette=[{main:'#4cd964',light:'#b6ffa8',dark:'#1e8a3c'}];
+const roomCtx={};
+const scope={window:{flyingBirdStoryActive:true},ctx:roomCtx,W:640,H:360,GROUND:316,L:true,ticks:42,bgX:3,groundX:7,
+ PW:52,CAP:16,INK:'#1a1033',MAPS:{CITY:{pipes:cityPalette}},PIPES:{'HIGH CONTRAST':[{main:'#ddd',light:'#fff',dark:'#555'}]},RICH:{},
+ cfg:{map:'MOUNTAINS',theme:'NIGHT',cb:'OFF'},drawBackground(){},drawMapDetail(){},drawGround(){}};
+vm.runInNewContext(readSection('  function drawPipe(', '  function drawGround()')+
+ readSection('  window.flyingBirdStoryBackdrop=', '  window.flyingBirdMapLabel='),scope);
+for(const [day,contrast] of [[true,false],[false,false],[false,true]]){
+ const gap=day?148.5:126.5, pipes=[{x:1050,cy:270,w:66,gap},{x:310.25,cy:271.5,w:66,gap},{x:0,cy:260,w:66,gap}];
+ const fills=[],stack=[];let offset=0,scale=1;
+ const stage={
+   save(){stack.push([offset,scale,this.fillStyle]);},
+   restore(){[offset,scale,this.fillStyle]=stack.pop();},
+   translate(x){offset+=x;},
+   scale(x){scale*=x;},
+   fillRect(x,y,w,h){fills.push({x:offset+x*scale,y,w:w*scale,h,color:this.fillStyle});}
+ };
+ scope.cfg.cb=contrast?'HIGH CONTRAST':'OFF';
+ scope.drawBackground=()=>assert.equal(scope.cfg.theme,day?'DAY':'NIGHT');
+ assert.equal(scope.window.flyingBirdStoryBackdrop(stage,day,1,130.5,pipes),true);
+ assert.equal(scope.ctx,roomCtx);assert.equal(scope.cfg.map,'MOUNTAINS');assert.equal(scope.cfg.theme,'NIGHT');
+ assert.equal(scope.GROUND,316);assert.equal(scope.ticks,42);assert.equal(stack.length,0);
+ assert(fills.some(rect=>rect.color===(contrast?'#ddd':cityPalette[0].main)));
+ const caps=fills.filter(rect=>Math.abs(rect.w-66)<1e-9);
+ const left=pipes[1].x-130.5;
+ const top=pipes[1].cy-gap/2, bottom=pipes[1].cy+gap/2;
+ assert(caps.every(rect=>rect.x===left));
+ assert(caps.some(rect=>rect.y===top-2&&rect.h===2));
+ assert(caps.some(rect=>rect.y===bottom));
+ assert(fills.every(rect=>rect.y+rect.h<=top||rect.y>=bottom),'The gap remains visually unobstructed');
+}
+console.log('PASS story City pipes share the classic renderer and the exact collision gap');

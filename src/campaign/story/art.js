@@ -1,29 +1,17 @@
-// Canvas art for Quiet Sky. Render geometry shares the simulation's gap edges.
-const pipePalettes = {
-  day: ['#172e36','#36767b','#99d2bd','#193d45','#e8cb80'],
-  night: ['#161b35','#40496a','#92a8d0','#272c50','#e0b0f7']
-};
-export function paintPipe(g, x, pipe, height, night) {
-  const [ink, metal, rim, shadow, lamp] = pipePalettes[night ? 'night' : 'day'];
-  const w=pipe.w, a=pipe.cy-pipe.gap/2, b=pipe.cy+pipe.gap/2, cap=17;
-  function body(y, length, seam) {
-    g.fillStyle=ink;g.fillRect(x,y,w,length);
-    g.fillStyle=metal;g.fillRect(x+3,y,w-6,length);
-    g.fillStyle=shadow;g.fillRect(x+6,y,8,length);g.fillRect(x+w-14,y,9,length);
-    g.fillStyle=rim;g.fillRect(x+16,y,3,length);g.fillRect(x+w-20,y,2,length);
-    for(let j=y+23;j<y+length-5;j+=29){
-      g.fillStyle=shadow;g.fillRect(x+21,j,w-42,8);
-      g.fillStyle=metal;g.fillRect(x+24,j+2,w-48,3);
-    }
-    g.fillStyle=ink;g.fillRect(x,seam,w,cap);
-    g.fillStyle=metal;g.fillRect(x+2,seam+2,w-4,cap-4);
-    g.fillStyle=rim;g.fillRect(x+2,seam+2,w-4,2);
-    g.fillStyle=shadow;g.fillRect(x+9,seam+6,w-18,7);
-    g.fillStyle=lamp;g.fillRect(x+16,seam+8,w-32,3);
-    g.fillStyle=ink;g.fillRect(x+5,seam+8,3,3);g.fillRect(x+w-8,seam+8,3,3);
+// Canvas art for Quiet Sky. The pipes here are a fallback for the parent game renderer.
+export function paintPipe(g, x, pipe, ground) {
+  const w=pipe.w, top=pipe.cy-pipe.gap/2, bottom=top+pipe.gap, cap=16;
+  const lip=w/15;
+  function block(left,y,width,height) {
+    g.fillStyle='#1a1033';g.fillRect(left,y,width,height);
+    g.fillStyle='#4cd964';g.fillRect(left+2,y+2,width-4,height-4);
+    g.fillStyle='#b6ffa8';g.fillRect(left+5,y+2,5,height-4);
+    g.fillStyle='#1e8a3c';g.fillRect(left+width-10,y+2,8,height-4);
   }
-  body(0,a,a-cap);
-  body(b,height-b,b);
+  block(x+lip,0,w-lip*2,top-cap);
+  block(x,top-cap,w,cap);
+  block(x,bottom,w,cap);
+  block(x+lip,bottom+cap,w-lip*2,ground-bottom-cap);
 }
 
 function path(g, points, fill, stroke=null, width=1) {

@@ -105,7 +105,24 @@ for(const b of document.querySelectorAll('[data-input]')){b.onpointerdown=e=>{e.
 addEventListener('blur',()=>{clear();if(mode==='solo'&&state&&!done)paused=true;});document.addEventListener('visibilitychange',()=>{if(document.hidden){clear();if(mode==='solo'&&state&&!done)paused=true;}});addEventListener('resize',resize);
 const worldContext=ctx;
 function bird(p,x,y,skin=null,ctx=worldContext){ctx.save();ctx.translate(x,y);ctx.scale(p.dir,1);const wing=Math.sin(p.wingPhase)*(reduced?(.8+1.2*p.wingPower):(1.2+1.8*p.wingPower));let drawn=false;try{drawn=parent.flyingBirdTrainingArt(ctx,wing,state?.elapsed||0,skin);}catch{}if(!drawn){ctx.fillStyle='#ffd23f';ctx.fillRect(-12,-9,24,18);ctx.fillStyle='#ff871b';ctx.fillRect(-8,-2+wing,12,6);ctx.fillStyle='#fff';ctx.fillRect(5,-6,5,5);}ctx.restore();}
-function city(night){try{if(parent.flyingBirdStoryBackdrop?.(ctx,!night,state?.elapsed||0,camera))return;}catch{}const gradient=ctx.createLinearGradient(0,0,0,HEIGHT);gradient.addColorStop(0,night?'#11142c':'#4d94d4');gradient.addColorStop(1,night?'#614268':'#c9e4e8');ctx.fillStyle=gradient;ctx.fillRect(0,0,WIDTH,HEIGHT);ctx.fillStyle=night?'#e4e3c8':'#ffe4a0';ctx.beginPath();ctx.arc(760,85,28,0,7);ctx.fill();for(let i=-1;i<15;i++){const x=i*86-(camera*.2%86),h=85+(i*31+110)%95;ctx.fillStyle=night?'#252741':'#7695b2';ctx.fillRect(x,HEIGHT-h,65,h);ctx.fillStyle=night?'#d4ad6c':'#cde4e4';for(let j=0;j<3;j++)ctx.fillRect(x+12+j*15,HEIGHT-h+20,5,9);}ctx.fillStyle='#383c43';ctx.fillRect(0,HEIGHT-12,WIDTH,12);}
+function city(night,pipes){
+ try{if(parent.flyingBirdStoryBackdrop?.(ctx,!night,state?.elapsed||0,camera,pipes))return;}catch{}
+ const gradient=ctx.createLinearGradient(0,0,0,HEIGHT);
+ gradient.addColorStop(0,night?'#11142c':'#4d94d4');gradient.addColorStop(1,night?'#614268':'#c9e4e8');
+ ctx.fillStyle=gradient;ctx.fillRect(0,0,WIDTH,HEIGHT);
+ ctx.fillStyle=night?'#e4e3c8':'#ffe4a0';ctx.beginPath();ctx.arc(760,85,28,0,7);ctx.fill();
+ for(let i=-1;i<15;i++){
+   const x=i*86-(camera*.2%86),h=85+(i*31+110)%95;
+   ctx.fillStyle=night?'#252741':'#7695b2';ctx.fillRect(x,HEIGHT-h,65,h);
+   ctx.fillStyle=night?'#d4ad6c':'#cde4e4';
+   for(let j=0;j<3;j++)ctx.fillRect(x+12+j*15,HEIGHT-h+20,5,9);
+ }
+ for(const pipe of pipes){
+   const x=pipe.x-camera;
+   if(x+pipe.w>0&&x<WIDTH)paintPipe(ctx,x,pipe,HEIGHT-12);
+ }
+ ctx.fillStyle='#383c43';ctx.fillRect(0,HEIGHT-12,WIDTH,12);
+}
 function sceneArt() {
  const g=$('sceneArt').getContext('2d');
  const palette=parent.flyingBirdFriendSkinPalette||[];
@@ -125,10 +142,10 @@ function paint(){
  ctx.setTransform(scale,0,0,scale,(canvas.width-WIDTH*scale)/2,(canvas.height-HEIGHT*scale)/2);
  ctx.save();ctx.beginPath();ctx.rect(0,0,WIDTH,HEIGHT);ctx.clip();const phase=state?.phase||'day',night=['night','boss','storm','won'].includes(phase);
  if(phase!==paintPhase){paintPhase=phase;camera=0;cameraAt=performance.now();}
- city(night);
- if(!state){ctx.restore();return;}
+ if(!state){city(night,[]);ctx.restore();return;}
  const focus=state.players[slot]?.alive?slot:state.players.findIndex(p=>p.alive&&p.connected),lead=state.players[Math.max(0,focus)];const target=['day','night'].includes(phase)?clamp(lead.x-280,0,5800):0;const cameraDt=Math.min(.05,Math.max(0,(performance.now()-cameraAt)/1000));cameraAt=performance.now();camera+=(target-camera)*(1-Math.exp(-8*cameraDt));
- if(phase==='day'||phase==='night'){for(const p of obstacles(phase)){const x=p.x-camera;if(x+p.w>=0&&x<=WIDTH)paintPipe(ctx,x,p,HEIGHT,night);}if(phase==='day'&&camera<300){bird({dir:1,wingPhase:0,wingPower:0},300-camera,380,2);bird({dir:-1,wingPhase:0,wingPower:0},360-camera,380,parent.flyingBirdFriendSkinPalette?.findIndex(s=>s.name==='ROYAL RAVEN')??0);ctx.fillStyle='#fff';ctx.font='14px system-ui';ctx.fillText(t('lira'),270-camera,360);ctx.fillText(t('rook'),335-camera,400);}}
+ city(night,phase==='day'||phase==='night'?obstacles(phase):[]);
+ if(phase==='day'&&camera<300){bird({dir:1,wingPhase:0,wingPower:0},300-camera,380,2);bird({dir:-1,wingPhase:0,wingPower:0},360-camera,380,parent.flyingBirdFriendSkinPalette?.findIndex(s=>s.name==='ROYAL RAVEN')??0);ctx.fillStyle='#fff';ctx.font='14px system-ui';ctx.fillText(t('lira'),270-camera,360);ctx.fillText(t('rook'),335-camera,400);}
  if(phase==='boss'){
    const h=hazard(state),edge=h.gapY-h.gap/2;
    if(h.warning||h.active){

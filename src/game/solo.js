@@ -1141,8 +1141,9 @@ if (!initialized) {
   }
 }
 
-  function drawPipe(p) {
-    const x = Math.floor(p.x), top = Math.floor(p.top), bot = top + p.gap;
+  function drawPipe(p, snap = true) {
+    const x = snap ? Math.floor(p.x) : p.x;
+    const top = snap ? Math.floor(p.top) : p.top, bot = top + p.gap;
     const c = (cfg.cb === 'OFF' ? MAPS[cfg.map].pipes : PIPES[cfg.cb])[p.amp ? 1 : 0];   // moving pipes: second color + square marks
     const block = (bx, by, bw, bh, cap) => {
       ctx.fillStyle = c.main; ctx.fillRect(bx, by, bw, bh);
@@ -1248,11 +1249,27 @@ if (!initialized) {
 
   // Reuse the equipped, owned skin on the isolated practice canvas.
   // Restore shared renderer state even if a skin renderer throws.
-  window.flyingBirdStoryBackdrop=(destination,day,time,distance)=>{
+  window.flyingBirdStoryBackdrop=(destination,day,time,distance,obstacles=[])=>{
     if(!window.flyingBirdStoryActive)return false;
     const keep={ctx,W,H,GROUND,L,ticks,bgX,groundX,map:cfg.map,theme:cfg.theme};
     destination.save();
-    try {ctx=destination;W=900;H=540;GROUND=528;L=true;ticks=time*60;bgX=distance;groundX=distance;cfg.map='CITY';cfg.theme=day?'DAY':'NIGHT';drawBackground();drawMapDetail();drawGround();return true;}
+    try {
+      ctx=destination;W=900;H=540;GROUND=528;L=true;ticks=time*60;bgX=distance;groundX=distance;cfg.map='CITY';cfg.theme=day?'DAY':'NIGHT';
+      drawBackground();drawMapDetail();
+      for (const pipe of obstacles) {
+        const x=pipe.x-distance;
+        if(x+pipe.w<=0||x>=W)continue;
+        ctx.save();
+        try {
+          ctx.translate(x,0);
+          // The collision width includes the caps. Keep both gap edges at their gameplay coordinates.
+          ctx.scale(pipe.w/(PW+8),1);
+          drawPipe({x:4,top:pipe.cy-pipe.gap/2,gap:pipe.gap},false);
+        } finally {ctx.restore();}
+      }
+      drawGround();
+      return true;
+    }
     finally {ctx=keep.ctx;W=keep.W;H=keep.H;GROUND=keep.GROUND;L=keep.L;ticks=keep.ticks;bgX=keep.bgX;groundX=keep.groundX;cfg.map=keep.map;cfg.theme=keep.theme;destination.restore();}
   };
   window.flyingBirdMapLabel=id=>tr('MAP_'+id);
